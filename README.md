@@ -31,13 +31,32 @@ Location: [.claude/skills/fable-5/](.claude/skills/fable-5/) — auto-discovered
 
 ---
 
+## fable-5-full — the unbounded layer
+
+Location: [.claude/skills/fable-5-full/](.claude/skills/fable-5-full/). A maximum-depth skill that sits ON TOP of fable-5 for frontend and product-quality work, with context cost deliberately unbounded (~24k tokens fully loaded): it trades tokens for a zero-miss, zero-slop result. Everything in fable-5 still binds; this layer adds:
+
+| File | What it adds |
+|---|---|
+| [SKILL.md](.claude/skills/fable-5-full/SKILL.md) | The staff-design-engineer mindset (concept before pixels, the slop test, one-idea-everywhere, system-then-craft), the zero-miss doctrine, and an output contract that forces the design to be articulable |
+| [design-mastery.md](.claude/skills/fable-5-full/references/design-mastery.md) | Deep fundamentals: art-direction process, typography at optical-detail level (ratios, tracking, measure, text-wrap, numerals), color built from the brand's physical moment (OKLCH thinking, dark mode as a second design), spacing/rhythm, depth & light systems, CSS/SVG art techniques |
+| [design-directions.md](.claude/skills/fable-5-full/references/design-directions.md) | 12 committed aesthetic directions (Editorial, Swiss, Luxury Serif, Brutalist, Neo-Grotesque, Terminal, Playful Geometric, Organic, Retro-Futurist, Art Deco, Industrial, Soft-Depth) — each with full type/color/layout/motion recipes, signature moves, and pitfalls, plus the theme→direction derivation method |
+| [ui-elements.md](.claude/skills/fable-5-full/references/ui-elements.md) | The uplift catalog: navs, heroes, card systems, section rhythm, buttons/inputs with full state matrices, data display, social proof, footers, overlays, and the quiet details (selection color, branded focus rings, themed scrollbars, favicons) |
+| [frontend-archetypes.md](.claude/skills/fable-5-full/references/frontend-archetypes.md) | Twelve frontend types built with ease: landing, pricing, dashboard, CRUD app, e-commerce, docs, editorial, portfolio, forms/wizards, feeds, auth, settings — structure, key decisions, and per-archetype quality bars |
+| [micro-problems.md](.claude/skills/fable-5-full/references/micro-problems.md) | The zero-miss audit: **97 numbered checks** across three executed passes (code/console, rendered visual, interactive/behavioral) — every micro-defect class that has actually shipped in this repo's benchmarks and beyond, each with a detection method and a pass/fixed/N/A verdict required |
+| [motion-interaction.md](.claude/skills/fable-5-full/references/motion-interaction.md) | Motion that explains: duration/easing systems, choreography and stagger rules, the full interaction state map, page transitions, ambient/signature motion budgets, reduced-motion as a complete second design, compositor-only performance rules |
+| [micro-problems-backend.md](.claude/skills/fable-5-full/references/micro-problems-backend.md) | The backend zero-miss audit: **84 numbered checks** across nine executed passes (HTTP contract, hostile input, authn/authz probes, data layer, concurrency/idempotency, outbound calls, logging, lifecycle/resources, jobs/queues) — full-stack passes run both audits |
+| [mobile.md](.claude/skills/fable-5-full/references/mobile.md) | Mobile at native quality: platform decision matrix, iOS/Android convention law, touch/gesture/keyboard, process-death and offline-first architecture, deep links/push, performance discipline, release realities, and an 18-point on-device audit |
+| [i18n.md](.claude/skills/fable-5-full/references/i18n.md) | Internationalization built in: string architecture (ICU, no concatenation), CLDR plurals, Intl-everything formatting, text expansion and pseudo-localization, full RTL rules, names/addresses/culture, workflow, and a 10-point audit |
+
+---
+
 ## The final benchmark — "Alpenglow" (re-test against the finished skill)
 
 One identical brief — *a single-file landing page for a boutique mountain lodge, zero external assets, both color schemes, keyboard accessible, clean at a real 320px viewport* — built three ways:
 
-- **Opus 4.8 + skill** → [alpenglow-opus-with-skill/](skill-test-results/alpenglow-opus-with-skill/)
-- **Opus 4.8, no skill** (identical prompt minus the skill) → [alpenglow-opus-noskill/](skill-test-results/alpenglow-opus-noskill/)
-- **Fable 5, no skill** (baseline) → [alpenglow-fable5-baseline/](skill-test-results/alpenglow-fable5-baseline/)
+- **Opus 4.8 + skill** → [alpenglow-opus-with-skill/](skill-test-results/round1-alpenglow/alpenglow-opus-with-skill/)
+- **Opus 4.8, no skill** (identical prompt minus the skill) → [alpenglow-opus-noskill/](skill-test-results/round1-alpenglow/alpenglow-opus-noskill/)
+- **Fable 5, no skill** (baseline) → [alpenglow-fable5-baseline/](skill-test-results/round1-alpenglow/alpenglow-fable5-baseline/)
 
 Scored two ways: an **independent execution audit** (I re-served every page and measured console, overflow, and behavior myself), and a **blind 3-judge design panel** (design director, art director, conversion designer) that saw only anonymized screenshots.
 
@@ -98,36 +117,78 @@ Scored two ways: an **independent execution audit** (I re-served every page and 
 
 ---
 
+## Round 2 benchmark — fable-5-full vs base fable-5 ("Meridian" dashboard)
+
+One identical brief — *a solar-farm operations dashboard as a single standalone `index.html` (runs from a double-click, zero external anything): app shell, 4 KPI tiles with deltas, pure-SVG generation chart with tooltips, sortable/filterable sites table, alerts feed, all five states, both schemes, keyboard accessible* — built twice by Opus 4.8: once following **base fable-5**, once following the full **fable-5-full** stack (including the mandatory 97-point audit, logged per-item in its [NOTES.md](skill-test-results/round2-fable5-full/dashboard-opus-full-skill/NOTES.md)).
+
+### Execution audit (mine, independent)
+Both builds passed everything measurable: exactly the allowed files, zero console errors over BOTH `http://` and `file://`, no overflow at a real 320px viewport, working sort/filter/toggle/states. The engineering floor was equal — so the visual verdict below isolates what the full layer adds.
+
+### Blind panel (3 judges — product design director, dataviz specialist, staff frontend engineer)
+
+| Build | Aggregate /150 | Verdicts |
+|---|---|---|
+| **Opus 4.8 + fable-5-full** | **119** | **Winner 3/3, unanimously** (40–29, 40–28, 39–25) |
+| Opus 4.8 + base fable-5 | 82 | — |
+
+**+45% blind-judged quality from the full layer**, with the judges independently citing exactly what fable-5-full teaches:
+- *Point of view*: "an actual point of view — a control-room mono/sans system… site codes linking table rows to alerts" (design-directions: Neo-Grotesque base + Terminal accent, committed).
+- *Data honesty*: "the best KPI honesty of the pair: each delta names the correct per-metric basis… outputs sum to the claimed 381 MW, capacities sum exactly to 690" (ui-elements data-display bar + the output contract).
+- *Craft*: the base build was dinged for truncated KPI comparison text, a wrapped "−2.2 pp" delta, unitless table columns, and ~150px of dead chart space — all defect classes the 97-point audit checks and the full-skill build's audit log shows it caught in its own work (10 items FIXED, including unused variables, decoration-over-text, and sub-11px type).
+- The full-skill build's four-lens review also self-caught a mutation bug in its relative-time code and a tooltip being wiped by re-render — before any judge saw it.
+
+**Caveats as always:** one run per cell, LLM judges, and the full stack costs more (~326k tokens for the full-skill run vs ~263k for the base build including its consolidation pass — plus ~28k of skill reading). The buy is consistency and the ceiling, not economy.
+
+---
+
 ## Gallery
+
+### Round 2 — Meridian dashboard (identical brief)
+
+**Opus 4.8 + fable-5-full — 119/150, unanimous winner**
+![full skill dashboard](skill-test-results/round2-fable5-full/screenshots/dashboard-opus-full-skill_desktop.png)
+
+**Opus 4.8 + base fable-5 — 82/150**
+![base skill dashboard](skill-test-results/round2-fable5-full/screenshots/dashboard-opus-base-skill_desktop.png)
+
+| Full skill @320px | Base skill @320px |
+|---|---|
+| ![full mobile](skill-test-results/round2-fable5-full/screenshots/dashboard-opus-full-skill_mobile320.png) | ![base mobile](skill-test-results/round2-fable5-full/screenshots/dashboard-opus-base-skill_mobile320.png) |
 
 ### Desktop (identical brief, blind-judged)
 
 **Opus 4.8, no skill — 115/150 (panel winner, but failed the console criterion + ship-blocking mobile nav)**
-![no skill desktop](skill-test-results/screenshots/alpenglow-opus-noskill_desktop.png)
+![no skill desktop](skill-test-results/round1-alpenglow/screenshots/alpenglow-opus-noskill_desktop.png)
 
 **Opus 4.8 + skill — 107/150 (only defect-free build; best mobile 25/30)**
-![with skill desktop](skill-test-results/screenshots/alpenglow-opus-with-skill_desktop.png)
+![with skill desktop](skill-test-results/round1-alpenglow/screenshots/alpenglow-opus-with-skill_desktop.png)
 
 **Fable 5 baseline, no skill — 92/150**
-![baseline desktop](skill-test-results/screenshots/alpenglow-fable5-baseline_desktop.png)
+![baseline desktop](skill-test-results/round1-alpenglow/screenshots/alpenglow-fable5-baseline_desktop.png)
 
 ### 320px mobile (true viewport emulation)
 
 | Opus + skill (25/30) | Opus no skill (16/30) | Fable 5 baseline (20/30) |
 |---|---|---|
-| ![with skill mobile](skill-test-results/screenshots/alpenglow-opus-with-skill_mobile320.png) | ![no skill mobile](skill-test-results/screenshots/alpenglow-opus-noskill_mobile320.png) | ![baseline mobile](skill-test-results/screenshots/alpenglow-fable5-baseline_mobile320.png) |
+| ![with skill mobile](skill-test-results/round1-alpenglow/screenshots/alpenglow-opus-with-skill_mobile320.png) | ![no skill mobile](skill-test-results/round1-alpenglow/screenshots/alpenglow-opus-noskill_mobile320.png) | ![baseline mobile](skill-test-results/round1-alpenglow/screenshots/alpenglow-fable5-baseline_mobile320.png) |
 
 ---
 
 ## Repo guide
 
 ```
-.claude/skills/fable-5/                the skill (SKILL.md + 14 references)
+.claude/skills/fable-5/                base skill (SKILL.md + 14 references)
+.claude/skills/fable-5-full/           unbounded layer (SKILL.md + 9 references)
 skill-test-results/
-  alpenglow-opus-with-skill/           Opus 4.8 following the final skill
-  alpenglow-opus-noskill/              Opus 4.8, identical prompt, no skill
-  alpenglow-fable5-baseline/           Fable 5, no skill
-  screenshots/                         viewport-emulated captures used above
+  round1-alpenglow/                    fable-5 benchmark (landing brief)
+    alpenglow-opus-with-skill/         Opus 4.8 following fable-5
+    alpenglow-opus-noskill/            Opus 4.8, identical prompt, no skill
+    alpenglow-fable5-baseline/         Fable 5, no skill
+    screenshots/
+  round2-fable5-full/                  fable-5-full benchmark (dashboard brief)
+    dashboard-opus-full-skill/         Opus 4.8 following fable-5-full
+    dashboard-opus-base-skill/         Opus 4.8 following base fable-5
+    screenshots/
 ```
 
 To view any page: `python3 -m http.server` inside its folder, then open `index.html`. All three are single files with zero external requests.
