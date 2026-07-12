@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employee Directory</title>
+<style>
+  :root {
+    --bg: #f7f7f8;
+    --surface: #ffffff;
+    --text: #1a1d21;
+    --text-muted: #5f6672;
+    --border: #e2e4e8;
+    --accent: #2f6fed;
+    --accent-soft: #e8effd;
+    --danger: #b3261e;
+    --row-hover: #f2f5fb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131417;
+      --surface: #1c1e22;
+      --text: #e8eaed;
+      --text-muted: #9aa1ac;
+      --border: #32353b;
+      --accent: #7aa5f8;
+      --accent-soft: #24304a;
+      --danger: #f2a099;
+      --row-hover: #23262c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.5rem; font-weight: 650; margin: 0 0 4px; }
+  .subtitle { color: var(--text-muted); margin: 0 0 24px; font-size: 0.95rem; }
+
+  .toolbar { margin-bottom: 8px; }
+  .toolbar label { display: block; font-size: 0.85rem; font-weight: 550; margin-bottom: 4px; }
+  .toolbar input {
+    width: 100%; max-width: 360px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+  }
+  .toolbar input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .status { color: var(--text-muted); font-size: 0.85rem; min-height: 1.3em; margin: 0 0 12px; }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  table { width: 100%; border-collapse: collapse; min-width: 560px; }
+  caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  th, td { text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--row-hover); }
+  th { padding: 0; }
+  th .sort-btn {
+    width: 100%;
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 16px;
+    background: none; border: none;
+    font: inherit; font-size: 0.85rem; font-weight: 650; color: var(--text);
+    cursor: pointer;
+    transition: background-color 150ms;
+  }
+  th .sort-btn:hover { background: var(--accent-soft); }
+  th .sort-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  th[aria-sort] .sort-btn { color: var(--accent); }
+  .arrow { font-size: 0.7rem; }
+  td.num, th.num .sort-btn { justify-content: flex-end; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .state-box { padding: 48px 24px; text-align: center; color: var(--text-muted); }
+  .state-box h2 { font-size: 1rem; color: var(--text); margin: 0 0 4px; }
+  .state-box p { margin: 0 0 16px; font-size: 0.9rem; }
+  .state-box .error-title { color: var(--danger); }
+  .state-box button {
+    padding: 8px 16px;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); color: var(--text);
+    font: inherit; font-size: 0.9rem; cursor: pointer;
+  }
+  .state-box button:hover { border-color: var(--accent); color: var(--accent); }
+  .state-box button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .spinner {
+    width: 28px; height: 28px; margin: 0 auto 12px;
+    border: 3px solid var(--border); border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .spinner { animation: none; border-top-color: var(--border); }
+    th .sort-btn { transition: none; }
+  }
+
+  @media (max-width: 480px) {
+    main { padding: 20px 12px 48px; }
+    th .sort-btn, td { padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Employee Directory</h1>
+  <p class="subtitle">Search and sort the team roster. Append <code>?fail=1</code> to simulate a load failure.</p>
+  <div class="toolbar">
+    <label for="filter">Filter employees</label>
+    <input id="filter" type="search" placeholder="Name, department, salary…" autocomplete="off">
+  </div>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <div id="view"></div>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

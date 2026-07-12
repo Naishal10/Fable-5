@@ -1,0 +1,36 @@
+// Hardcoded employee dataset. Salaries deliberately span 90k–110k so that a
+// numeric sort ("100000" vs "90000") diverges from a lexicographic one; one row
+// carries a non-ASCII name so filtering/sorting are exercised against unicode.
+// hireDate is an ISO-8601 (YYYY-MM-DD) string.
+export const EMPLOYEES = [
+  { name: "Ava Thompson",      department: "Engineering", salary: 104000, hireDate: "2019-03-12" },
+  { name: "Liam Chen",         department: "Engineering", salary: 98500,  hireDate: "2021-07-01" },
+  { name: "Noah Patel",        department: "Engineering", salary: 100000, hireDate: "2018-11-23" },
+  { name: "Olivia Martins",    department: "Design",      salary: 92000,  hireDate: "2022-01-15" },
+  { name: "Emma Rossi",        department: "Design",      salary: 88000,  hireDate: "2020-09-30" },
+  { name: "José García",       department: "Sales",       salary: 76000,  hireDate: "2017-06-05" },
+  { name: "Sophia Nguyen",     department: "Sales",       salary: 81000,  hireDate: "2023-02-20" },
+  { name: "Mason Clark",       department: "Sales",       salary: 79500,  hireDate: "2019-12-01" },
+  { name: "Isabella Rómer",    department: "Marketing",   salary: 84000,  hireDate: "2021-04-18" },
+  { name: "Zoë Ñíguez",        department: "Marketing",   salary: 90000,  hireDate: "2016-08-14" },
+  { name: "Elijah Brooks",     department: "Marketing",   salary: 72000,  hireDate: "2024-05-09" },
+  { name: "Charlotte Wang",    department: "Finance",     salary: 110000, hireDate: "2015-10-02" },
+  { name: "James O'Neill",     department: "Finance",     salary: 95000,  hireDate: "2020-03-27" },
+  { name: "Amelia Costa",      department: "Finance",     salary: 87500,  hireDate: "2022-11-11" },
+  { name: "Benjamin Ford",     department: "HR",          salary: 68000,  hireDate: "2018-02-19" },
+  { name: "Mia Sullivan",      department: "HR",          salary: 71000,  hireDate: "2023-08-03" },
+  { name: "Lucas Meyer",       department: "Support",     salary: 63000,  hireDate: "2021-01-25" },
+  { name: "Harper Diaz",       department: "Support",     salary: 65500,  hireDate: "2019-05-16" },
+  { name: "Evelyn Novak",      department: "Support",     salary: 60000,  hireDate: "2024-02-28" },
+  { name: "Henry Adebayo",     department: "Engineering", salary: 102500, hireDate: "2017-09-08" },
+  { name: "Aria Kapoor",       department: "Engineering", salary: 99000,  hireDate: "2022-06-30" },
+  { name: "Sebastian Reed",    department: "Design",      salary: 91000,  hireDate: "2016-12-19" },
+  { name: "Layla Farouk",      department: "Design",      salary: 86000,  hireDate: "2023-10-07" },
+  { name: "Jack Petersen",     department: "Sales",       salary: 83000,  hireDate: "2020-07-22" },
+  { name: "Nora Ivanova",      department: "Marketing",   salary: 78000,  hireDate: "2018-04-04" },
+  { name: "Leo Nakamura",      department: "Marketing",   salary: 94500,  hireDate: "2015-03-30" },
+  { name: "Chloe Bergström",   department: "Finance",     salary: 105000, hireDate: "2021-11-29" },
+  { name: "Daniel Okafor",     department: "HR",          salary: 69500,  hireDate: "2019-08-13" },
+  { name: "Grace Lindqvist",   department: "Support",     salary: 62000,  hireDate: "2022-03-17" },
+  { name: "Owen Fitzgerald",   department: "Engineering", salary: 97000,  hireDate: "2024-01-06" },
+];
