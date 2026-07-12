@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Alpenglow — a boutique lodge above the clouds</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M1 19 8 5l4 7 3-4 6 11z' fill='none' stroke='%23c25e42' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='17' cy='4.5' r='2.4' fill='%23d9a441'/%3E%3C/svg%3E">
+<meta name="description" content="Twelve rooms at 2,100 metres. Ski-in access, cedar sauna, a stargazing deck, and the last light of the day on your window.">
+<style>
+  :root {
+    --sky-1: #fdf3ec;
+    --sky-2: #f7dfd2;
+    --peak-far: #d9b8b6;
+    --peak-mid: #a97f8d;
+    --peak-near: #5c4a63;
+    --ink: #2e2438;
+    --ink-soft: #6d5f77;
+    --paper: #fffaf5;
+    --card: #ffffff;
+    --line: rgba(46, 36, 56, 0.14);
+    --glow: #e88b6f;
+    --glow-deep: #c25e42;
+    --gold: #d9a441;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: 112px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --sky-1: #1a1626;
+      --sky-2: #33203a;
+      --peak-far: #4b3350;
+      --peak-mid: #3a2843;
+      --peak-near: #241b2e;
+      --ink: #f3e9e2;
+      --ink-soft: #b3a5ad;
+      --paper: #171320;
+      --card: #211b2d;
+      --line: rgba(243, 233, 226, 0.14);
+      --glow: #ef9a77;
+      --glow-deep: #e2795a;
+      --gold: #e0b366;
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+  body { background: var(--paper); color: var(--ink); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--glow); color: #fff; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -0.01em; }
+  h2 { font-size: clamp(1.9rem, 4vw, 2.7rem); line-height: 1.12; }
+  :focus-visible { outline: 2px solid var(--glow-deep); outline-offset: 3px; border-radius: 2px; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px); }
+  section { padding: var(--s6) 0; }
+  .kicker {
+    font: 600 0.76rem/1 var(--sans); letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--glow-deep); margin-bottom: var(--s2);
+  }
+  .lede { color: var(--ink-soft); max-width: 58ch; }
+
+  /* ---------- nav ---------- */
+  .nav {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    max-width: 1060px; margin: 0 auto; padding: 13px clamp(16px, 4vw, 32px);
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s2);
+  }
+  .brand { font-family: var(--serif); font-size: 1.25rem; color: var(--ink); text-decoration: none; display: flex; gap: 9px; align-items: center; }
+  .nav ul { display: flex; gap: clamp(10px, 2.6vw, 26px); list-style: none; padding: 0; align-items: center; }
+  .nav ul a { color: var(--ink-soft); text-decoration: none; font-size: 0.9rem; padding: 6px 2px; border-bottom: 1px solid transparent; transition: color 150ms; }
+  .nav ul a:hover { color: var(--ink); border-bottom-color: var(--glow); }
+  .nav ul a:active { color: var(--glow-deep); }
+  .nav .btn { padding: 9px 18px; font-size: 0.88rem; }
+  @media (max-width: 700px) { .nav li.hide-sm { display: none; } }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    display: inline-block; font: 600 1rem var(--sans); padding: 14px 28px; border-radius: 999px;
+    text-decoration: none; border: 1px solid transparent; cursor: pointer;
+    transition: transform 150ms, box-shadow 150ms, background 150ms, color 150ms;
+  }
+  .btn-primary { background: var(--glow-deep); color: #fff7f2; }
+  .btn-primary:hover { background: var(--glow); transform: translateY(-1px); box-shadow: 0 10px 30px -12px var(--glow-deep); }
+  .btn-primary:active { transform: translateY(0); box-shadow: none; }
+  .btn-ghost { color: var(--ink); border-color: var(--line); background: transparent; }
+  .btn-ghost:hover { border-color: var(--glow-deep); color: var(--glow-deep); }
+  .btn-ghost:active { background: color-mix(in srgb, var(--glow) 12%, transparent); }
+
+  /* ---------- hero with layered peaks ---------- */
+  .hero { position: relative; overflow: hidden; padding: 0; background: linear-gradient(var(--sky-1), var(--sky-2)); }
+  .hero-inner { position: relative; z-index: 2; text-align: center; padding: clamp(80px, 14vh, 150px) clamp(16px, 4vw, 32px) 300px; max-width: 780px; margin: 0 auto; }
+  .hero h1 { font-size: clamp(2.7rem, 7.2vw, 4.8rem); line-height: 1.04; margin-bottom: var(--s3); }
+  .hero h1 em { font-style: italic; color: var(--glow-deep); }
+  .hero p { color: var(--ink-soft); font-size: 1.12rem; max-width: 44ch; margin: 0 auto var(--s4); }
+  .hero-ctas { display: flex; gap: var(--s2); justify-content: center; flex-wrap: wrap; }
+  .alt { font: 500 0.8rem var(--sans); letter-spacing: 0.16em; color: var(--ink-soft); margin-top: var(--s3); text-transform: uppercase; }
+  .sun {
+    position: absolute; z-index: 1; left: 50%; transform: translateX(-50%); bottom: 150px;
+    width: 190px; height: 190px; border-radius: 50%;
+    background: radial-gradient(circle, var(--gold) 0%, var(--glow) 55%, transparent 72%);
+    opacity: 0.9; filter: blur(2px);
+  }
+  .peaks { position: absolute; z-index: 2; inset: auto 0 0 0; display: block; width: 100%; height: 260px; }
+  .snowline { position: absolute; z-index: 3; inset: auto 0 -2px 0; height: 46px; width: 100%; background: var(--paper); clip-path: polygon(0 60%, 8% 30%, 16% 55%, 27% 20%, 38% 58%, 50% 28%, 61% 60%, 72% 25%, 84% 55%, 93% 32%, 100% 58%, 100% 100%, 0 100%); }
+
+  /* ---------- experience cards ---------- */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); margin-top: var(--s5); }
+  @media (max-width: 840px) { .grid-3 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: var(--s4) var(--s3); box-shadow: 0 1px 2px rgba(46,36,56,0.04);
+  }
+  .card .art {
+    height: 76px; border-radius: 10px; margin-bottom: var(--s3); position: relative; overflow: hidden;
+    background: linear-gradient(var(--sky-1), var(--sky-2));
+  }
+  .card .art::after { content: ""; position: absolute; inset: auto 0 0 0; height: 44px; background: var(--peak-mid); clip-path: polygon(0 100%, 22% 18%, 40% 70%, 60% 8%, 80% 62%, 100% 30%, 100% 100%); }
+  .card .art.sauna::after { clip-path: polygon(0 100%, 15% 45%, 35% 80%, 55% 30%, 78% 70%, 100% 45%, 100% 100%); background: var(--glow); opacity: 0.75; }
+  .card .art.stars { background: linear-gradient(var(--peak-near), var(--peak-mid)); }
+  .card .art.stars::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(1.5px 1.5px at 18% 30%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 48% 18%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 72% 40%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 88% 22%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 32% 55%, #fff 50%, transparent 51%);
+    opacity: 0.9;
+  }
+  .card .art.stars::after { background: var(--peak-near); }
+  .card h3 { font-size: 1.28rem; margin-bottom: var(--s1); }
+  .card p { color: var(--ink-soft); font-size: 0.97rem; }
+
+  /* ---------- day timeline ---------- */
+  .day { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--card); }
+  .timeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s4); margin-top: var(--s5); }
+  @media (max-width: 840px) { .timeline { grid-template-columns: 1fr; } }
+  .moment { position: relative; padding-top: var(--s3); }
+  .moment::before {
+    content: ""; display: block; height: 3px; width: 56px; margin-bottom: var(--s3); border-radius: 3px;
+  }
+  .moment.morning::before { background: var(--gold); }
+  .moment.afternoon::before { background: var(--glow); }
+  .moment.night::before { background: var(--peak-near); }
+  .moment .when { font: 600 0.78rem/1 var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--glow-deep); }
+  .moment h3 { font-size: 1.3rem; margin: var(--s1) 0; }
+  .moment p { color: var(--ink-soft); font-size: 0.98rem; }
+
+  /* ---------- testimonial ---------- */
+  .quote { max-width: 740px; margin: 0 auto; text-align: center; }
+  .quote .stars { color: var(--gold); letter-spacing: 4px; font-size: 1.05rem; margin-bottom: var(--s3); }
+  .quote blockquote { font-family: var(--serif); font-style: italic; font-size: clamp(1.35rem, 2.8vw, 1.8rem); line-height: 1.45; }
+  .quote figcaption { margin-top: var(--s3); color: var(--ink-soft); font-size: 0.95rem; }
+  .quote figcaption strong { color: var(--ink); }
+
+  /* ---------- packages ---------- */
+  .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); margin-top: var(--s5); align-items: stretch; }
+  @media (max-width: 880px) { .tiers { grid-template-columns: 1fr; max-width: 470px; margin-left: auto; margin-right: auto; } }
+  .tier { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: var(--s4) var(--s3); }
+  .tier.featured {
+    border-color: var(--glow-deep);
+    background: linear-gradient(170deg, color-mix(in srgb, var(--glow) 10%, var(--card)), var(--card) 58%);
+    box-shadow: 0 18px 48px -22px var(--glow-deep);
+  }
+  .tier .flag { align-self: flex-start; font: 700 0.7rem/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; background: var(--glow-deep); color: #fff7f2; border-radius: 999px; padding: 6px 12px; margin-bottom: var(--s2); }
+  .tier h3 { font-size: 1.35rem; }
+  .tier .nights { color: var(--ink-soft); font-size: 0.88rem; margin-top: 2px; }
+  .price { font-family: var(--serif); font-size: 2.5rem; margin: var(--s2) 0; }
+  .price small { font: 400 0.92rem var(--sans); color: var(--ink-soft); }
+  .tier ul { list-style: none; padding: 0; margin: 0 0 var(--s4); color: var(--ink-soft); font-size: 0.95rem; }
+  .tier li { padding: 7px 0 7px 26px; position: relative; }
+  .tier li::before { content: "❋"; position: absolute; left: 2px; color: var(--glow-deep); font-size: 0.85rem; }
+  .tier .btn { margin-top: auto; text-align: center; }
+
+  /* ---------- faq ---------- */
+  .faq { max-width: 720px; margin: var(--s5) auto 0; text-align: left; }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary {
+    cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: var(--s2); align-items: center;
+    font: 600 1.04rem/1.4 var(--sans); padding: var(--s3) 4px; transition: color 150ms;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font-family: var(--serif); font-size: 1.6rem; color: var(--glow-deep); flex-shrink: 0; }
+  .faq details[open] summary::after { content: "–"; }
+  .faq summary:hover { color: var(--glow-deep); }
+  .faq details p { padding: 0 4px var(--s3); color: var(--ink-soft); max-width: 60ch; }
+
+  /* ---------- footer ---------- */
+  footer { border-top: 1px solid var(--line); padding: var(--s4) 0 var(--s5); }
+  .foot { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); flex-wrap: wrap; color: var(--ink-soft); font-size: 0.9rem; }
+  .foot nav { display: flex; gap: var(--s3); flex-wrap: wrap; }
+  .foot a { color: var(--ink-soft); text-decoration: none; }
+  .foot a:hover { color: var(--glow-deep); }
+  .center { text-align: center; }
+  .center .lede { margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="Alpenglow home">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+        <path d="M1 19 8 5l4 7 3-4 6 11z" fill="none" stroke="var(--glow-deep)" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="17" cy="4.5" r="2.4" fill="var(--gold)"/>
+      </svg>
+      Alpenglow
+    </a>
+    <nav aria-label="Primary">
+      <ul>
+        <li class="hide-sm"><a href="#experience">Experience</a></li>
+        <li class="hide-sm"><a href="#day">A day here</a></li>
+        <li class="hide-sm"><a href="#stays">Stays</a></li>
+        <li class="hide-sm"><a href="#faq">FAQ</a></li>
+        <li><a class="btn btn-primary" href="#stays">Book a stay</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-inner">
+      <p class="kicker">2,100 metres · 12 rooms · Ski-in</p>
+      <h1 id="hero-title">The last light of the day, <em>from above the clouds</em></h1>
+      <p>Alpenglow is a twelve-room lodge on the shoulder of the Weisshorn. Ski to the door, thaw in the cedar sauna, and watch the peaks turn rose-gold from the dinner table.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#stays">Book a stay</a>
+        <a class="btn btn-ghost" href="#day">See a day here</a>
+      </div>
+      <p class="alt">Winter season · December — April</p>
+    </div>
+    <div class="sun" aria-hidden="true"></div>
+    <svg class="peaks" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 260 L0 150 L180 60 L340 170 L520 40 L720 180 L900 70 L1080 170 L1260 90 L1440 160 L1440 260 Z" fill="var(--peak-far)"/>
+      <path d="M0 260 L0 200 L220 110 L420 210 L640 90 L860 220 L1060 120 L1250 200 L1440 130 L1440 260 Z" fill="var(--peak-mid)"/>
+      <path d="M0 260 L0 235 L260 160 L500 245 L760 150 L1020 250 L1240 180 L1440 230 L1440 260 Z" fill="var(--peak-near)"/>
+    </svg>
+    <div class="snowline" aria-hidden="true"></div>
+  </section>
+
+  <section id="experience" aria-labelledby="exp-title">
+    <div class="wrap center">
+      <p class="kicker">The experience</p>
+      <h2 id="exp-title">Small on purpose, high on purpose</h2>
+      <p class="lede">Twelve rooms means the sauna is never crowded, dinner is one long table, and the mountain feels like yours.</p>
+      <div class="grid-3">
+        <article class="card">
+          <div class="art" aria-hidden="true"></div>
+          <h3>Ski from the door</h3>
+          <p>Clip in on the terrace and drop into 42km of quiet pistes. We wax and store your skis overnight; first tracks are a lift-queue-free ritual here.</p>
+        </article>
+        <article class="card">
+          <div class="art sauna" aria-hidden="true"></div>
+          <h3>Cedar sauna at dusk</h3>
+          <p>The sauna's picture window faces due west. Book the golden-hour slot and take the cold plunge under the first stars.</p>
+        </article>
+        <article class="card">
+          <div class="art stars" aria-hidden="true"></div>
+          <h3>A sky with no lights</h3>
+          <p>We're above the valley haze and an hour from the nearest streetlight. The stargazing deck has blankets, a telescope, and hot génépi.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="day" class="day" aria-labelledby="day-title">
+    <div class="wrap">
+      <p class="kicker">A day at Alpenglow</p>
+      <h2 id="day-title">Dawn to dark, unhurried</h2>
+      <div class="timeline">
+        <div class="moment morning">
+          <p class="when">07:30 — Morning</p>
+          <h3>First tracks, then rösti</h3>
+          <p>Corduroy snow before the valley lifts open. Come back to a farmhouse breakfast: mountain honey, alpine butter, eggs from the village below.</p>
+        </div>
+        <div class="moment afternoon">
+          <p class="when">15:00 — Afternoon</p>
+          <h3>The slow hours</h3>
+          <p>Snowshoe to the frozen lake, read by the four-metre window, or do nothing at all — the lodge is built for the art of the in-between.</p>
+        </div>
+        <div class="moment night">
+          <p class="when">19:30 — Night</p>
+          <h3>Chef's table, then starlight</h3>
+          <p>One seating, five courses, whatever the valley farms brought up that morning. Afterwards: the deck, a telescope, and the quietest sky you've ever heard.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Guest testimonial">
+    <div class="wrap">
+      <figure class="quote">
+        <p class="stars" aria-label="Five star review">★★★★★</p>
+        <blockquote>
+          “We came for the skiing and left changed by the evenings. Watching the Weisshorn blush at sunset from the sauna window is the single best thing I did all winter.”
+        </blockquote>
+        <figcaption><strong>Marta & Jonas K.</strong> — Hamburg, stayed four nights in February</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="stays" aria-labelledby="stays-title">
+    <div class="wrap center">
+      <p class="kicker">Stays</p>
+      <h2 id="stays-title">Three ways to go up</h2>
+      <p class="lede">Every stay includes breakfast, the sauna, guided first tracks, and our valley-station pickup by snowcat.</p>
+      <div class="tiers">
+        <article class="tier" aria-label="The Weekend package">
+          <h3>The Weekend</h3>
+          <p class="nights">2 nights · Thursday–Saturday</p>
+          <p class="price">€680<small> / person</small></p>
+          <ul>
+            <li>Alpine double with valley view</li>
+            <li>Two chef's-table dinners</li>
+            <li>Ski storage & overnight wax</li>
+          </ul>
+          <a class="btn btn-ghost" href="#stays">Reserve The Weekend</a>
+        </article>
+        <article class="tier featured" aria-label="The Long Light package, most booked">
+          <span class="flag">Most booked</span>
+          <h3>The Long Light</h3>
+          <p class="nights">4 nights · arrive any day</p>
+          <p class="price">€1,240<small> / person</small></p>
+          <ul>
+            <li>Corner room facing the Weisshorn</li>
+            <li>All dinners + picnic rucksack day</li>
+            <li>Private golden-hour sauna slot</li>
+            <li>One guided sunrise ski tour</li>
+          </ul>
+          <a class="btn btn-primary" href="#stays">Reserve The Long Light</a>
+        </article>
+        <article class="tier" aria-label="The Residency package">
+          <h3>The Residency</h3>
+          <p class="nights">7 nights · Saturday–Saturday</p>
+          <p class="price">€1,980<small> / person</small></p>
+          <ul>
+            <li>The Turret suite, wraparound view</li>
+            <li>Full board + cellar pairing night</li>
+            <li>Off-piste day with our guide</li>
+            <li>Late checkout & valley transfer</li>
+          </ul>
+          <a class="btn btn-ghost" href="#stays">Reserve The Residency</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-title">
+    <div class="wrap center">
+      <p class="kicker">Questions</p>
+      <h2 id="faq-title">Asked before the ascent</h2>
+      <div class="faq">
+        <details>
+          <summary>How do we actually get up there?</summary>
+          <p>Train to Visp, our shuttle to the valley station, then our snowcat for the final 20 minutes — it's part of the arrival, not a chore. Luggage goes up separately so you can ride the cabin with a blanket and a thermos.</p>
+        </details>
+        <details>
+          <summary>Do I need to be a strong skier?</summary>
+          <p>No. The door piste is a wide blue, and the snowshoe and winter-walking network is extensive. Roughly a third of our guests never clip into skis at all.</p>
+        </details>
+        <details>
+          <summary>Is the lodge suitable for children?</summary>
+          <p>We host families in the school holidays and keep the rest of the season adults-first. The February family weeks book out by early autumn — write to us early.</p>
+        </details>
+        <details>
+          <summary>What does dinner look like for vegetarians?</summary>
+          <p>Wonderful, honestly — the valley's cheeses, mountain grains, and winter vegetables do a lot of the menu's work already. Tell us on booking and the chef builds your five courses around it.</p>
+        </details>
+        <details>
+          <summary>What if a storm closes the mountain?</summary>
+          <p>Then you get the version of Alpenglow the regulars secretly hope for: the fire, the library, fondue at midday, and the sauna all afternoon. If the snowcat can't run on your arrival day, we rebook or refund in full.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 Alpenglow Lodge · Weisshorn shoulder, 2,100m · hello@alpenglow.example</span>
+    <nav aria-label="Footer">
+      <a href="#experience">Experience</a>
+      <a href="#day">A day here</a>
+      <a href="#stays">Stays</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

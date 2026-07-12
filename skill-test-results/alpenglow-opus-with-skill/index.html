@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Alpenglow — a boutique twelve-room mountain lodge at 2,400 metres. Ski-in, ski-out, a wood-fired cedar sauna, a stargazing deck, and a chef's table under the last pink-gold light of the peaks.">
+<title>Alpenglow — a boutique mountain lodge above the clouds</title>
+<!-- Inline SVG favicon (data URI) — prevents the automatic /favicon.ico request; zero external requests. -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%23ff7a45'/><path d='M4 24 13 11 18 18 22 13 28 24Z' fill='%23fff'/></svg>">
+<style>
+  /* ============================================================
+     ALPENGLOW — single-file landing page
+     All CSS + JS inline. Zero external requests. Art is CSS/SVG.
+     Design system: tokens first (type scale, spacing, palette),
+     then everything is composed inside them.
+     ============================================================ */
+
+  /* ---- Reset (minimal, intentional) ---- */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body, h1, h2, h3, h4, p, figure, blockquote, ul, ol, dl, dd { margin: 0; }
+  ul[class], ol[class] { list-style: none; padding: 0; }
+  img, svg { display: block; max-width: 100%; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  a { color: inherit; }
+
+  /* ---- Design tokens ---- */
+  :root {
+    /* Type: system fonts only, zero external requests */
+    --font-display: "Iowan Old Style", "Palatino Linotype", "Palatino", "Book Antiqua", "URW Palladio L", P052, Georgia, "Times New Roman", serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+
+    /* Fluid modular type scale */
+    --fs-eyebrow: 0.75rem;
+    --fs-small: 0.875rem;
+    --fs-body: 1.0625rem;                                   /* 17px */
+    --fs-lead: clamp(1.15rem, 1rem + 0.8vw, 1.4rem);
+    --fs-h3:   clamp(1.3rem, 1.15rem + 0.7vw, 1.6rem);
+    --fs-h2:   clamp(1.95rem, 1.4rem + 2.4vw, 3rem);
+    --fs-display: clamp(2.75rem, 1.4rem + 6vw, 5.4rem);
+
+    /* Spacing scale — 4px base */
+    --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px; --s-5: 24px;
+    --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;  --s-10: 128px;
+    --section-y: clamp(72px, 9vw, 132px);
+    --container: 1140px;
+    --gutter: clamp(20px, 5vw, 44px);
+
+    /* Radii */
+    --r-sm: 10px; --r-md: 16px; --r-lg: 26px; --r-pill: 999px;
+
+    /* ---- Light theme (morning snow) — default ---- */
+    --bg: #eaf0fb;
+    --bg-elev: #ffffff;
+    --surface: rgba(255, 255, 255, 0.66);
+    --surface-2: #ffffff;
+    --line: rgba(24, 32, 66, 0.12);
+    --line-strong: rgba(24, 32, 66, 0.22);
+
+    --ink: #141a34;
+    --ink-soft: #3d466e;
+    --ink-mute: #626b93;
+
+    --accent-ink: #b23a00;          /* alpenglow text accent on light */
+    --on-accent: #2a1408;           /* dark text on the bright gradient */
+    --focus: #b23a00;
+
+    /* Alpenglow gradient (the brand moment) */
+    --glow-pink: #ff5d86;
+    --glow-coral: #ff7a45;
+    --glow-gold: #f6a83c;
+    --grad-accent: linear-gradient(100deg, var(--glow-pink), var(--glow-coral) 52%, var(--glow-gold));
+
+    /* Hero scene (light = luminous dawn) */
+    --sky-top: #9dbdea;
+    --sky-bottom: #ffe0cf;
+    --sun-core: rgba(255, 214, 170, 0.95);
+    --sun-mid: rgba(255, 150, 120, 0.45);
+    --star-opacity: 0;
+    --peak-glow-top: #ffe6c4;
+    --peak-glow-mid: #ff9c6b;
+    --peak-shadow: #b7c4e2;
+    --range-mid: #9db2d6;
+    --range-near: #6a83b0;
+    --peak-snow: #ffffff;
+
+    --shadow-card: 0 1px 2px rgba(20, 26, 52, 0.05), 0 18px 40px -24px rgba(20, 26, 52, 0.35);
+    --shadow-float: 0 2px 4px rgba(20, 26, 52, 0.06), 0 30px 60px -30px rgba(20, 26, 52, 0.5);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      /* ---- Dark theme (deep alpine dusk) ---- */
+      --bg: #070b1c;
+      --bg-elev: #0e1330;
+      --surface: rgba(255, 255, 255, 0.045);
+      --surface-2: rgba(255, 255, 255, 0.06);
+      --line: rgba(255, 255, 255, 0.11);
+      --line-strong: rgba(255, 255, 255, 0.2);
+
+      --ink: #eef1fb;
+      --ink-soft: #c2c9e8;
+      --ink-mute: #8b93bd;
+
+      --accent-ink: #ffb489;
+      --on-accent: #2a1408;
+      --focus: #ffcf9f;
+
+      --glow-pink: #ff8fb0;
+      --glow-coral: #ff9e73;
+      --glow-gold: #ffd28f;
+      --grad-accent: linear-gradient(100deg, var(--glow-pink), var(--glow-coral) 52%, var(--glow-gold));
+
+      /* Hero scene (dark = dusk, peaks on fire) */
+      --sky-top: #05081c;
+      --sky-bottom: #2c2150;
+      --sun-core: rgba(255, 168, 120, 0.9);
+      --sun-mid: rgba(255, 110, 120, 0.32);
+      --star-opacity: 1;
+      --peak-glow-top: #ffdca0;
+      --peak-glow-mid: #ff9169;
+      --peak-shadow: #3a3568;
+      --range-mid: #10152f;
+      --range-near: #05081a;
+      --peak-snow: #eef2ff;
+
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 22px 48px -26px rgba(0, 0, 0, 0.8);
+      --shadow-float: 0 2px 6px rgba(0, 0, 0, 0.5), 0 36px 70px -30px rgba(0, 0, 0, 0.9);
+    }
+  }
+
+  /* ---- Base ---- */
+  body {
+    font-family: var(--font-body);
+    font-size: var(--fs-body);
+    line-height: 1.65;
+    color: var(--ink);
+    background-color: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-wrap: break-word;
+  }
+
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.08; letter-spacing: -0.015em; }
+  h1 { font-size: var(--fs-display); line-height: 1.02; }
+  h2 { font-size: var(--fs-h2); }
+  h3 { font-size: var(--fs-h3); letter-spacing: -0.01em; }
+  p { max-width: 66ch; }
+  strong { font-weight: 650; }
+
+  .container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+  section { padding-block: var(--section-y); scroll-margin-top: 80px; }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: var(--fs-eyebrow);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin-bottom: var(--s-4);
+  }
+  .section-head { max-width: 40ch; margin-bottom: clamp(var(--s-7), 6vw, var(--s-9)); }
+  .section-head p { color: var(--ink-soft); font-size: var(--fs-lead); margin-top: var(--s-4); }
+
+  .text-grad {
+    background: var(--grad-accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ---- Focus (visible everywhere) ---- */
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  /* ---- Skip link ---- */
+  .skip-link {
+    position: absolute;
+    left: var(--s-4);
+    top: var(--s-4);
+    transform: translateY(-160%);
+    z-index: 100;
+    background: var(--bg-elev);
+    color: var(--ink);
+    padding: var(--s-3) var(--s-5);
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line-strong);
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 160ms ease;
+  }
+  .skip-link:focus { transform: translateY(0); }
+
+  /* ---- Buttons ---- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    font-weight: 650;
+    font-size: 1rem;
+    text-decoration: none;
+    padding: var(--s-3) var(--s-5);
+    border-radius: var(--r-pill);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform 140ms ease, box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    white-space: nowrap;
+  }
+  .btn--primary {
+    background: var(--grad-accent);
+    color: var(--on-accent);
+    box-shadow: 0 10px 30px -12px rgba(255, 122, 69, 0.7);
+  }
+  .btn--primary:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -12px rgba(255, 122, 69, 0.85); }
+  .btn--primary:active { transform: translateY(0); }
+  .btn--ghost {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .btn--ghost:hover { border-color: var(--ink); transform: translateY(-2px); }
+  .btn--block { width: 100%; white-space: normal; }
+
+  /* ============================================================
+     HEADER / NAV
+     ============================================================ */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background-color: var(--bg);                                    /* fallback if color-mix unsupported */
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    -webkit-backdrop-filter: saturate(150%) blur(14px);
+    backdrop-filter: saturate(150%) blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--s-5);
+    min-height: 68px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    color: var(--ink);
+    margin-right: auto;
+  }
+  .brand__mark { width: 26px; height: 26px; flex: none; }
+  .brand__mark .disc { fill: url(#brandGrad); }
+  .brand__mark .peak { fill: var(--bg); }
+
+  /* Mobile menu = accessible disclosure (button + panel), enhanced by JS.
+     Base (no-JS) shows the links inline & wrapping; the .js class turns on the
+     collapsible dropdown, so the page stays usable with scripting disabled. */
+  .nav__toggle {
+    display: none;                 /* shown only on small screens when JS is on */
+    align-items: center;
+    gap: var(--s-2);
+    padding: var(--s-2) var(--s-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .nav__toggle .bars { width: 16px; height: 12px; position: relative; display: inline-block; }
+  .nav__toggle .bars::before,
+  .nav__toggle .bars::after,
+  .nav__toggle .bars span {
+    content: ""; position: absolute; left: 0; right: 0; height: 2px;
+    background: currentColor; border-radius: 2px;
+    transition: transform 180ms ease, opacity 140ms ease, top 180ms ease, bottom 180ms ease;
+  }
+  .nav__toggle .bars::before { top: 0; }
+  .nav__toggle .bars span { top: 5px; }
+  .nav__toggle .bars::after { bottom: 0; }
+  .nav__toggle[aria-expanded="true"] .bars::before { top: 5px; transform: rotate(45deg); }
+  .nav__toggle[aria-expanded="true"] .bars span { opacity: 0; }
+  .nav__toggle[aria-expanded="true"] .bars::after { bottom: 5px; transform: rotate(-45deg); }
+
+  .nav__panel {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+  }
+  .nav__links { display: contents; }
+  .nav__link {
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-weight: 550;
+    padding: var(--s-2) var(--s-3);
+    border-radius: var(--r-sm);
+    transition: color 140ms ease, background-color 140ms ease;
+  }
+  .nav__link:hover { color: var(--ink); background: var(--surface-2); }
+  .nav__cta { margin-left: var(--s-2); }
+
+  /* Small screens with JS: collapse the panel into a dropdown under the toggle */
+  @media (max-width: 859px) {
+    .js .nav__toggle { display: inline-flex; }
+    .js .nav__panel {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 10px);
+      flex-direction: column;
+      align-items: stretch;
+      flex-wrap: nowrap;
+      gap: var(--s-2);
+      min-width: 220px;
+      padding: var(--s-4);
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-float);
+      display: none;
+    }
+    .js .nav__panel.is-open { display: flex; }
+    .js .nav__cta { margin-left: 0; margin-top: var(--s-2); }
+  }
+
+  /* ============================================================
+     HERO
+     ============================================================ */
+  .hero { position: relative; overflow: hidden; isolation: isolate; }
+  .hero__scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  .hero__sky {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+  }
+  .hero__sun {
+    position: absolute; inset: 0;
+    background: radial-gradient(120% 65% at 50% 88%, var(--sun-core) 0%, var(--sun-mid) 34%, transparent 66%);
+  }
+  .hero__stars {
+    position: absolute; inset: 0;
+    opacity: var(--star-opacity);
+    background-image:
+      radial-gradient(1.4px 1.4px at 12% 22%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 24% 12%, #fff, transparent),
+      radial-gradient(1.6px 1.6px at 38% 30%, #fff, transparent),
+      radial-gradient(1.1px 1.1px at 52% 16%, #dfe6ff, transparent),
+      radial-gradient(1.5px 1.5px at 66% 26%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 78% 10%, #fff, transparent),
+      radial-gradient(1.3px 1.3px at 88% 24%, #fff, transparent),
+      radial-gradient(1.1px 1.1px at 8% 40%, #dfe6ff, transparent),
+      radial-gradient(1.4px 1.4px at 44% 8%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 94% 38%, #fff, transparent),
+      radial-gradient(1.1px 1.1px at 30% 44%, #cdd7ff, transparent),
+      radial-gradient(1.3px 1.3px at 60% 40%, #fff, transparent);
+  }
+  .hero__range { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: auto; }
+  .range-far  { fill: url(#peakGlow); }
+  .range-mid  { fill: var(--range-mid); }
+  .range-near { fill: var(--range-near); }
+  .snowcap    { fill: var(--peak-snow); }
+
+  .hero__snow { position: absolute; inset: -20% 0 0 0; pointer-events: none; }
+
+  .hero__inner {
+    max-width: 760px;
+    padding-block: clamp(88px, 15vh, 168px) clamp(150px, 30vh, 320px);
+  }
+  .hero h1 { margin-bottom: var(--s-5); text-wrap: balance; }
+  .hero__lead { font-size: var(--fs-lead); color: var(--ink-soft); max-width: 54ch; margin-bottom: var(--s-7); }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: var(--s-4); align-items: center; }
+  .hero__meta {
+    display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5);
+    margin-top: var(--s-7);
+    font-size: var(--fs-small); color: var(--ink-mute);
+  }
+  .hero__meta span { display: inline-flex; align-items: center; gap: var(--s-2); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--grad-accent); flex: none; }
+
+  /* ============================================================
+     EXPERIENCES
+     ============================================================ */
+  .exp-grid { display: grid; gap: var(--s-5); grid-template-columns: 1fr; }
+  @media (min-width: 720px) { .exp-grid { grid-template-columns: repeat(3, 1fr); gap: var(--s-6); } }
+  .exp-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: clamp(var(--s-5), 3vw, var(--s-7));
+    box-shadow: var(--shadow-card);
+    transition: transform 160ms ease, border-color 160ms ease;
+  }
+  .exp-card:hover { transform: translateY(-4px); border-color: var(--line-strong); }
+  .exp-card__icon {
+    width: 48px; height: 48px;
+    display: grid; place-items: center;
+    border-radius: var(--r-md);
+    background-color: rgba(255, 138, 92, 0.15);                     /* fallback if color-mix unsupported */
+    background: color-mix(in srgb, var(--glow-coral) 16%, transparent);
+    color: var(--accent-ink);
+    margin-bottom: var(--s-5);
+  }
+  .exp-card__icon svg { width: 26px; height: 26px; }
+  .exp-card h3 { margin-bottom: var(--s-3); }
+  .exp-card p { color: var(--ink-soft); font-size: var(--fs-body); }
+
+  /* ============================================================
+     A DAY AT ALPENGLOW — timeline
+     ============================================================ */
+  #day { position: relative; }
+  .timeline { display: grid; gap: var(--s-6); grid-template-columns: 1fr; }
+  @media (min-width: 860px) { .timeline { grid-template-columns: repeat(3, 1fr); gap: var(--s-7); } }
+  .moment { position: relative; padding-top: var(--s-6); }
+  .moment::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--line);
+    border-radius: 2px;
+  }
+  .moment::after {
+    content: ""; position: absolute; top: -4px; left: 0; width: 40%; height: 10px;
+    border-radius: 6px; background: var(--grad-accent);
+  }
+  .moment__time {
+    font-family: var(--font-display);
+    font-size: 2.2rem; font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .moment__label {
+    display: inline-block; margin: var(--s-3) 0 var(--s-4);
+    font-size: var(--fs-eyebrow); font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--ink-mute);
+  }
+  .moment h3 { margin-bottom: var(--s-3); }
+  .moment p { color: var(--ink-soft); }
+
+  /* ============================================================
+     TESTIMONIAL
+     ============================================================ */
+  .quote {
+    max-width: 30ch;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .quote__mark {
+    font-family: var(--font-display);
+    font-size: 5rem; line-height: 0.6; height: 0.5em;
+    display: block;
+    color: transparent;
+    background: var(--grad-accent);
+    -webkit-background-clip: text; background-clip: text;
+  }
+  .quote blockquote {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.4rem);
+    line-height: 1.32;
+    letter-spacing: -0.01em;
+    max-width: 24ch;
+    margin: var(--s-5) auto var(--s-6);
+  }
+  .quote figcaption { color: var(--ink-mute); font-size: var(--fs-small); letter-spacing: 0.02em; }
+  .quote figcaption strong { color: var(--ink); font-weight: 650; }
+
+  /* ============================================================
+     STAYS / PACKAGES
+     ============================================================ */
+  .stays-grid { display: grid; gap: var(--s-5); grid-template-columns: 1fr; align-items: start; }
+  @media (min-width: 900px) { .stays-grid { grid-template-columns: repeat(3, 1fr); gap: var(--s-5); } }
+  .stay {
+    display: flex; flex-direction: column;
+    min-width: 0;
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: clamp(var(--s-5), 3vw, var(--s-7));
+    box-shadow: var(--shadow-card);
+    height: 100%;
+  }
+  .stay--featured {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--bg-elev), var(--bg-elev)) padding-box,
+      var(--grad-accent) border-box;
+    box-shadow: var(--shadow-float);
+  }
+  @media (min-width: 900px) {
+    .stay--featured { transform: translateY(-14px); }
+  }
+  .stay__badge {
+    align-self: flex-start;
+    font-size: var(--fs-eyebrow); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--on-accent);
+    background: var(--grad-accent);
+    padding: var(--s-1) var(--s-3);
+    border-radius: var(--r-pill);
+    margin-bottom: var(--s-4);
+  }
+  .stay__name { font-size: var(--fs-h3); margin-bottom: var(--s-2); }
+  .stay__tag { color: var(--ink-mute); font-size: var(--fs-small); margin-bottom: var(--s-5); }
+  .stay__price { display: flex; align-items: baseline; gap: var(--s-2); margin-bottom: var(--s-1); }
+  .stay__price .amount { font-family: var(--font-display); font-size: 2.4rem; font-weight: 600; letter-spacing: -0.02em; }
+  .stay__price .per { color: var(--ink-mute); font-size: var(--fs-small); }
+  .stay__fine { color: var(--ink-mute); font-size: 0.8125rem; margin-bottom: var(--s-6); }
+  .stay__list { display: flex; flex-direction: column; gap: var(--s-3); margin-bottom: var(--s-7); }
+  .stay__list li { display: flex; gap: var(--s-3); align-items: flex-start; color: var(--ink-soft); font-size: var(--fs-small); }
+  .stay__list .check { flex: none; width: 20px; height: 20px; margin-top: 2px; color: var(--accent-ink); }
+  .stay__cta { margin-top: auto; }
+
+  /* ============================================================
+     FAQ
+     ============================================================ */
+  .faq-layout { display: grid; gap: clamp(var(--s-6), 5vw, var(--s-9)); grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .faq-layout { grid-template-columns: 0.8fr 1.2fr; } }
+  .faq-list { border-top: 1px solid var(--line); }
+  .faq-item { border-bottom: 1px solid var(--line); }
+  .faq-item > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: var(--s-5) var(--s-1);
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .faq-item > summary::-webkit-details-marker { display: none; }
+  .faq-item > summary:hover { color: var(--accent-ink); }
+  .faq-item__icon {
+    flex: none; width: 26px; height: 26px; position: relative;
+    border: 1px solid var(--line-strong); border-radius: 50%;
+  }
+  .faq-item__icon::before,
+  .faq-item__icon::after {
+    content: ""; position: absolute; top: 50%; left: 50%;
+    width: 11px; height: 2px; background: var(--accent-ink); border-radius: 2px;
+    transform: translate(-50%, -50%);
+    transition: transform 180ms ease, opacity 180ms ease;
+  }
+  .faq-item__icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+  .faq-item[open] .faq-item__icon::after { transform: translate(-50%, -50%) rotate(0deg); opacity: 0; }
+  .faq-item__body { padding: 0 var(--s-1) var(--s-6); }
+  .faq-item__body p { color: var(--ink-soft); max-width: 60ch; }
+
+  /* ============================================================
+     FOOTER
+     ============================================================ */
+  .site-footer {
+    border-top: 1px solid var(--line);
+    background: var(--bg-elev);
+    padding-block: var(--s-9) var(--s-7);
+  }
+  .footer-top {
+    display: grid; gap: var(--s-7);
+    grid-template-columns: 1fr;
+    padding-bottom: var(--s-8);
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 720px) { .footer-top { grid-template-columns: 1.4fr 1fr 1fr; gap: var(--s-6); } }
+  .footer-brand p { color: var(--ink-soft); margin-top: var(--s-4); max-width: 34ch; }
+  .footer-col h3 { font-family: var(--font-body); font-size: var(--fs-small); text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-mute); margin-bottom: var(--s-4); font-weight: 700; }
+  .footer-col ul { display: flex; flex-direction: column; gap: var(--s-3); }
+  .footer-col a { text-decoration: none; color: var(--ink-soft); }
+  .footer-col a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .footer-bottom {
+    display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); justify-content: space-between;
+    padding-top: var(--s-6);
+    color: var(--ink-mute); font-size: 0.8125rem;
+  }
+
+  /* ---- Motion preferences ---- */
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+    .snow-layer { animation: snow-fall linear infinite; }
+    @keyframes snow-fall {
+      from { transform: translateY(-20%); }
+      to   { transform: translateY(120%); }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Shared SVG defs: brand mark + hero gradients (theme-aware via CSS vars) -->
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <defs>
+      <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="var(--glow-pink)"/>
+        <stop offset="0.55" stop-color="var(--glow-coral)"/>
+        <stop offset="1" stop-color="var(--glow-gold)"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <header class="site-header">
+    <div class="container">
+      <nav class="nav" aria-label="Primary">
+        <a class="brand" href="#top" aria-label="Alpenglow — home">
+          <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <circle class="disc" cx="16" cy="16" r="16"/>
+            <path class="peak" d="M4 24 L13 11 L18 18 L22 13 L28 24 Z"/>
+          </svg>
+          <span>Alpenglow</span>
+        </a>
+
+        <button class="nav__toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Open menu">
+          <span class="bars" aria-hidden="true"><span></span></span>
+          <span>Menu</span>
+        </button>
+        <div class="nav__panel" id="nav-panel">
+          <ul class="nav__links">
+            <li><a class="nav__link" href="#experiences">Experiences</a></li>
+            <li><a class="nav__link" href="#day">A day here</a></li>
+            <li><a class="nav__link" href="#stays">Stays</a></li>
+            <li><a class="nav__link" href="#faq">FAQ</a></li>
+          </ul>
+          <a class="btn btn--primary nav__cta" href="#stays">Reserve</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <span id="top"></span>
+
+    <!-- ============================ HERO ============================ -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__scene" aria-hidden="true">
+        <div class="hero__sky"></div>
+        <div class="hero__stars"></div>
+        <div class="hero__sun"></div>
+
+        <svg class="hero__range" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="peakGlow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="var(--peak-glow-top)"/>
+              <stop offset="0.34" stop-color="var(--peak-glow-mid)"/>
+              <stop offset="1" stop-color="var(--peak-shadow)"/>
+            </linearGradient>
+          </defs>
+          <!-- Far range: catches the alpenglow -->
+          <polygon class="range-far" points="0,520 0,300 90,330 210,190 330,270 470,150 610,250 720,120 860,240 980,170 1120,260 1260,150 1370,240 1440,200 1440,520"/>
+          <!-- Snow caps on the tallest peaks -->
+          <polygon class="snowcap" points="694,150 706,144 720,120 734,144 746,150 728,147 712,147"/>
+          <polygon class="snowcap" points="444,180 456,174 470,150 484,174 496,180 478,177 462,177"/>
+          <polygon class="snowcap" points="1234,180 1246,174 1260,150 1274,174 1286,180 1268,177 1252,177"/>
+          <!-- Mid range -->
+          <polygon class="range-mid" points="0,520 0,380 130,360 260,300 380,360 520,280 660,350 800,300 940,370 1080,310 1220,360 1360,320 1440,360 1440,520"/>
+          <!-- Near range: darkest silhouette -->
+          <polygon class="range-near" points="0,520 0,440 120,420 240,452 380,410 520,452 640,420 780,456 900,414 1040,452 1180,420 1320,456 1440,424 1440,520"/>
+        </svg>
+
+        <div class="hero__snow" id="snow"></div>
+      </div>
+
+      <div class="container">
+        <div class="hero__inner">
+          <span class="eyebrow">A boutique alpine lodge · 12 rooms</span>
+          <h1 id="hero-title">Above the clouds, the peaks turn to <span class="text-grad">embers</span>.</h1>
+          <p class="hero__lead">Alpenglow is a twelve-room lodge stitched into the treeline at 2,400&nbsp;metres. Ski in from the door, sink into the cedar sauna, and watch the summits burn pink and gold as the day lets go.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#stays">Reserve your winter escape</a>
+            <a class="btn btn--ghost" href="#day">See a day here</a>
+          </div>
+          <p class="hero__meta">
+            <span><span class="dot" aria-hidden="true"></span>Ski-in, ski-out</span>
+            <span><span class="dot" aria-hidden="true"></span>Wood-fired cedar sauna</span>
+            <span><span class="dot" aria-hidden="true"></span>Chef's table twice weekly</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== EXPERIENCES ======================== -->
+    <section id="experiences" aria-labelledby="exp-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Why Alpenglow</span>
+          <h2 id="exp-title">Small lodge, wide horizons.</h2>
+          <p>Twelve rooms means we can do a few things properly instead of everything at once. Here is where our attention goes.</p>
+        </div>
+
+        <div class="exp-grid">
+          <article class="exp-card">
+            <div class="exp-card__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 20 L9 8 L13 15 L16 10 L21 20 Z"/>
+                <path d="M9 8 L10.5 10.6"/>
+              </svg>
+            </div>
+            <h3>Ski-in, ski-out</h3>
+            <p>Click out of your bindings at the boot room. Our private run feeds straight onto the Höhenweg piste, and the first corduroy of the morning is yours before the lifts even spin.</p>
+          </article>
+
+          <article class="exp-card">
+            <div class="exp-card__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 13c0-2 1.5-2.6 1.5-4.2C8.5 7 7.5 6 7.5 6"/>
+                <path d="M12 13c0-2 1.5-2.6 1.5-4.2C13.5 7 12.5 6 12.5 6"/>
+                <path d="M17 13c0-2 1.5-2.6 1.5-4.2C18.5 7 17.5 6 17.5 6"/>
+                <path d="M4 16.5h16"/>
+                <path d="M5.5 16.5v2M18.5 16.5v2"/>
+              </svg>
+            </div>
+            <h3>The fireside cedar sauna</h3>
+            <p>A wood-fired cedar sauna and a cold plunge cut straight into the snow. Fifteen minutes of dry heat, ten seconds of shock, and a long quiet evening waiting on the other side.</p>
+          </article>
+
+          <article class="exp-card">
+            <div class="exp-card__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.5 13.5A6 6 0 1 1 10 6a4.6 4.6 0 0 0 7.5 7.5Z"/>
+                <path d="M15 4.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/>
+              </svg>
+            </div>
+            <h3>The stargazing deck</h3>
+            <p>No town for thirty kilometres means no glow to drown the sky. Wrap up, tip back a heated lounger, and let the Milky Way pour over the ridgeline while the fire pit keeps you warm.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== A DAY AT ALPENGLOW ===================== -->
+    <section id="day" aria-labelledby="day-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">One day, three kinds of light</span>
+          <h2 id="day-title">A day at Alpenglow.</h2>
+          <p>You can fill it or empty it entirely. Most guests land somewhere like this.</p>
+        </div>
+
+        <div class="timeline">
+          <article class="moment">
+            <p class="moment__time">07:30</p>
+            <span class="moment__label">Morning</span>
+            <h3>First tracks &amp; fresh bread</h3>
+            <p>Coffee on the terrace while the groomers finish their pass. Warm sourdough, alpine honey, soft-boiled eggs — then a run down empty pistes that belong, for an hour, only to you.</p>
+          </article>
+
+          <article class="moment">
+            <p class="moment__time">15:00</p>
+            <span class="moment__label">Afternoon</span>
+            <h3>Sauna, snow, repeat</h3>
+            <p>Back from the slopes, trade your boots for the cedar sauna. Plunge into the snow pool, gasp, laugh, and thaw by the fire with something warm and spiced in hand.</p>
+          </article>
+
+          <article class="moment">
+            <p class="moment__time">20:00</p>
+            <span class="moment__label">Night</span>
+            <h3>The chef's table</h3>
+            <p>Twelve seats, one long table, one menu built from whatever the valley farms and our smokehouse sent up that morning. Then out to the deck, under more stars than you knew were up there.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== TESTIMONIAL ======================== -->
+    <section aria-label="What guests say">
+      <div class="container">
+        <figure class="quote">
+          <span class="quote__mark" aria-hidden="true">&ldquo;</span>
+          <blockquote>We came for the skiing and barely touched our skis. It&rsquo;s a quiet you forget exists — the sauna, that impossible sky, a dinner we still talk about. We&rsquo;ve already booked next winter.</blockquote>
+          <figcaption><strong>Marta &amp; Idris R.</strong> · returned three winters running</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ========================== STAYS ============================ -->
+    <section id="stays" aria-labelledby="stays-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Winter stays</span>
+          <h2 id="stays-title">Stay a night, or stay for the season.</h2>
+          <p>Half-board and sauna access come with every room. Beyond that, pick your depth of quiet.</p>
+        </div>
+
+        <div class="stays-grid">
+          <!-- Package 1 -->
+          <article class="stay" aria-labelledby="stay-1">
+            <h3 class="stay__name" id="stay-1">First Tracks</h3>
+            <p class="stay__tag">A quick breath of altitude.</p>
+            <p class="stay__price"><span class="amount">€680</span><span class="per">from, per room</span></p>
+            <p class="stay__fine">2 nights · 2 guests · taxes included</p>
+            <ul class="stay__list">
+              <li><svg class="check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8.5 15 16 5.5"/></svg>Two nights, ski-in / ski-out room</li>
+              <li><svg class="check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8.5 15 16 5.5"/></svg>Breakfast daily, dinner one evening</li>
+              <li><svg class="check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8.5 15 16 5.5"/></svg>Cedar sauna &amp; snow-plunge access</li>
+              <li><svg class="check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8.5 15 16 5.5"/></svg>Welcome vin chaud on the deck</li>
+            </ul>
+            <a class="btn btn--ghost btn--block stay__cta" href="#faq" aria-label="Reserve the First Tracks stay">Reserve First Tracks</a>
+          </article>
+
+          <!-- Package 2 — FEATURED -->
+          <article class="stay stay--featured" aria-labelledby="stay-2">
+            <span class="stay__badge">Most loved</span>
+            <h3 class="stay__name" id="stay-2">The Long Weekend</h3>
+            <p class="stay__tag">Our best-balanced escape.</p>
+            <p class="stay__price"><span class="amount">€1,140</span><span class="per">from, per room</span></p>
+            <p class="stay__fine">3 nights · 2 guests · taxes included</p>
+            <ul class="stay__list">
+              <li><svg class="check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8.5 15 16 5.5"/></svg>Three nights, ski-in / ski-out room</li>
+              <li><svg class="check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8.5 15 16 5.5"/></svg>Chef&rsquo;s table dinner for two</li>
+              <li><svg class="check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8.5 15 16 5.5"/></svg>Unlimited sauna &amp; stargazing deck</li>
+              <li><svg class="check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8.5 15 16 5.5"/></svg>One guided sunrise ski tour</li>
+              <li><svg class="check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8.5 15 16 5.5"/></svg>Late checkout on Sunday</li>
+            </ul>
+            <a class="btn btn--primary btn--block stay__cta" href="#faq" aria-label="Reserve the Long Weekend stay">Reserve the Long Weekend</a>
+          </article>
+
+          <!-- Package 3 -->
+          <article class="stay" aria-labelledby="stay-3">
+            <h3 class="stay__name" id="stay-3">The Whiteout Week</h3>
+            <p class="stay__tag">Disappear for a while.</p>
+            <p class="stay__price"><span class="amount">€2,760</span><span class="per">from, per room</span></p>
+            <p class="stay__fine">7 nights · 2 guests · taxes included</p>
+            <ul class="stay__list">
+              <li><svg class="check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8.5 15 16 5.5"/></svg>Seven nights, ski-in / ski-out room</li>
+              <li><svg class="check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8.5 15 16 5.5"/></svg>All dinners, including two chef&rsquo;s tables</li>
+              <li><svg class="check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8.5 15 16 5.5"/></svg>A private sauna hour, yours alone</li>
+              <li><svg class="check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8.5 15 16 5.5"/></svg>Two guided tours &amp; ski storage</li>
+              <li><svg class="check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8.5 15 16 5.5"/></svg>Return transfer from Innsbruck</li>
+            </ul>
+            <a class="btn btn--ghost btn--block stay__cta" href="#faq" aria-label="Reserve the Whiteout Week stay">Reserve the Whiteout Week</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================== FAQ ============================= -->
+    <section id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="faq-layout">
+          <div class="section-head" style="margin-bottom:0">
+            <span class="eyebrow">Before you come</span>
+            <h2 id="faq-title">Good to know.</h2>
+            <p>Anything we haven&rsquo;t covered, write to us — a real person answers.</p>
+          </div>
+
+          <div class="faq-list">
+            <details class="faq-item" name="faq">
+              <summary>
+                <span>How do I actually get up there?</span>
+                <span class="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-item__body">
+                <p>The nearest airport is Innsbruck, about ninety minutes away. We&rsquo;ll arrange a transfer or meet you at the valley cable car — the last stretch up to the lodge is a road only we drive. Full door-to-door directions land in your inbox the moment you book.</p>
+              </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>
+                <span>Is it really ski-in, ski-out?</span>
+                <span class="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-item__body">
+                <p>Genuinely. Our private run meets the Höhenweg piste directly outside the boot room, and the same run brings you home at the end of the day. Newer skiers have a gentle green alternative a two-minute walk along the ridge.</p>
+              </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>
+                <span>What&rsquo;s the food like?</span>
+                <span class="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-item__body">
+                <p>Half-board by default: a generous breakfast and a set dinner each evening. Twice a week we open the chef&rsquo;s table — a single menu for all twelve rooms, built around what the valley farms and our own smokehouse can offer. Tell us about allergies when you book and we&rsquo;ll quietly take care of it.</p>
+              </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>
+                <span>Can we bring the children?</span>
+                <span class="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-item__body">
+                <p>Two of our twelve rooms sleep a family of four, and little ones are welcome everywhere except the late chef&rsquo;s table seating. We keep a rack of sleds by the door and a shelf of well-loved books by the fire.</p>
+              </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>
+                <span>When exactly is the alpenglow?</span>
+                <span class="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-item__body">
+                <p>The good stuff lands in the half hour after sunset — around 16:40 in December, closer to 18:00 by March. When the peaks start to turn, we ring a small bell on the deck. You will not want to miss it, and we make sure you don&rsquo;t.</p>
+              </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>
+                <span>What&rsquo;s your cancellation policy?</span>
+                <span class="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-item__body">
+                <p>Cancel up to 30 days before arrival for a full refund, or up to 14 days for lodge credit good across the next two winters. Inside 14 days we&rsquo;ll do our honest best to rebook the room before anything is charged.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================== FOOTER =========================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="Alpenglow — home">
+            <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+              <circle class="disc" cx="16" cy="16" r="16"/>
+              <path class="peak" d="M4 24 L13 11 L18 18 L22 13 L28 24 Z"/>
+            </svg>
+            <span>Alpenglow</span>
+          </a>
+          <p>A boutique mountain lodge above the clouds. Twelve rooms, one long table, and the last light of every day.</p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Wander</h3>
+          <ul>
+            <li><a href="#experiences">Experiences</a></li>
+            <li><a href="#day">A day here</a></li>
+            <li><a href="#stays">Stays</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Find us</h3>
+          <ul>
+            <li>Höhenweg 2, above the treeline</li>
+            <li>6167 Tirol, Austria</li>
+            <li><a href="mailto:stay@alpenglow.example">stay@alpenglow.example</a></li>
+            <li><a href="tel:+430000000">+43 000 000 000</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Alpenglow Lodge — a fictional place, warmly imagined.</span>
+        <span>No cookies, no trackers, no external anything. Every peak here is drawn in CSS.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Progressive enhancement only. The page is fully usable with JS disabled:
+    // the FAQ is native <details name="faq"> (mouse + keyboard + single-open for
+    // free), and without JS the nav links simply render inline (CSS fallback) —
+    // this script only upgrades them into the collapsible mobile dropdown.
+    (function () {
+      "use strict";
+
+      // Signal that scripting is available so CSS can switch the nav from the
+      // no-JS inline fallback to the collapsible dropdown.
+      document.documentElement.classList.add("js");
+
+      // --- Falling snow: built in JS so no-JS / reduced-motion users get a
+      //     clean static scene, and so it never blocks first paint. ---
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      var snow = document.getElementById("snow");
+      function buildSnow() {
+        if (!snow || reduceMotion.matches || snow.childElementCount) return;
+        var frag = document.createDocumentFragment();
+        for (var i = 0; i < 3; i++) {
+          var layer = document.createElement("div");
+          layer.className = "snow-layer";
+          var size = [2, 3, 4][i];
+          var dur = [16, 22, 30][i];
+          var op = [0.9, 0.6, 0.4][i];
+          layer.style.cssText =
+            "position:absolute;inset:0;pointer-events:none;opacity:" + op +
+            ";animation-duration:" + dur + "s;animation-delay:" + (-i * 4) + "s;" +
+            "background-repeat:repeat;background-size:" + (120 + i * 40) + "px " + (120 + i * 40) + "px;" +
+            "background-image:radial-gradient(" + size + "px " + size + "px at 20% 30%, #fff, transparent)," +
+            "radial-gradient(" + size + "px " + size + "px at 70% 60%, #fff, transparent)," +
+            "radial-gradient(" + (size - 1) + "px " + (size - 1) + "px at 45% 80%, #fff, transparent);";
+          frag.appendChild(layer);
+        }
+        snow.appendChild(frag);
+      }
+      buildSnow();
+      // Respect a live change of the motion preference.
+      if (reduceMotion.addEventListener) {
+        reduceMotion.addEventListener("change", function () {
+          if (reduceMotion.matches) { snow.innerHTML = ""; } else { buildSnow(); }
+        });
+      }
+
+      // --- Nav disclosure: button toggles panel; Escape closes and restores
+      //     focus; selecting a link or clicking outside closes it. ---
+      var toggle = document.getElementById("navToggle");
+      var panel = document.getElementById("nav-panel");
+      if (toggle && panel) {
+        var isOpen = function () { return toggle.getAttribute("aria-expanded") === "true"; };
+        var open = function () {
+          panel.classList.add("is-open");
+          toggle.setAttribute("aria-expanded", "true");
+          toggle.setAttribute("aria-label", "Close menu");
+        };
+        var close = function (returnFocus) {
+          if (!isOpen()) return;
+          panel.classList.remove("is-open");
+          toggle.setAttribute("aria-expanded", "false");
+          toggle.setAttribute("aria-label", "Open menu");
+          if (returnFocus) toggle.focus();
+        };
+        toggle.addEventListener("click", function () { isOpen() ? close(false) : open(); });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") close(true);
+        });
+        panel.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () { close(false); });
+        });
+        document.addEventListener("click", function (e) {
+          if (isOpen() && !panel.contains(e.target) && !toggle.contains(e.target)) close(false);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

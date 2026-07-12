@@ -43,6 +43,8 @@ Read alongside SKILL.md and task-protocol.md. If the task also touches a server,
 - Interactive elements have visible hover, focus-visible, active, and disabled states — all four, on everything clickable. Transitions 100–200ms on hover/expand; no animation on data the user must track; respect `prefers-reduced-motion`.
 - Empty states teach the next action ("No projects yet — create one"), never just "No data".
 - For a NEW interface with no existing system: make deliberate aesthetic choices — a point of view on type, spacing, and color — not framework defaults. Pick the type scale and spacing scale FIRST, then design inside them.
+- **A named brand moment is a requirement, not inspiration**: when the brief names a specific visual (a color, a light, a mood — "pink-gold dusk on peaks"), derive the palette literally from those words and, in the rendered-artifact pass, check the render against the brief's own nouns. "Saturated orange sunset" does not satisfy "pink-gold alpenglow" — close-but-generic is the most common way to lose a design brief.
+- **Decoration never fights text**: particle fields, patterns, and texture layers must be masked, faded, or excluded behind text blocks — one star glyph inside a headline turns copy into garbage. Check every text container over decorated backgrounds in the rendered pass.
 
 ## CSS architecture
 - Follow the repo's mechanism (modules, utility classes, CSS-in-JS) — never introduce a second one.
@@ -86,6 +88,8 @@ Every data-driven view handles all five; whichever you forget is the one users h
 - Escape/sanitize anything user-controlled before it reaches the DOM; `innerHTML` with unescaped input is an XSS, full stop.
 
 ## Verify (run, don't assume) — the frontend loop exit-check
+- **Rendered-artifact pass**: look at the actual rendered page (screenshot or live) hunting rendering defects CSS review can't catch — default list markers showing beside custom numbering (unsuppressed `list-style` on an `ol`), placeholder-looking shapes, orphaned single words in headings, doubled content, unstyled fallbacks. What you styled is not what renders until you've looked.
+- **Trust no capture blindly**: headless screenshots at mobile widths can lie — old headless Chrome enforces a minimum window width and crops the image instead of narrowing the viewport. Use real viewport emulation (Puppeteer/Playwright `setViewport`, CDP metrics override) and confirm `scrollWidth === clientWidth` in-page before believing what any screenshot implies about overflow.
 - Exercise the changed flow end-to-end in the render path, triggering each of the five states.
 - Keyboard-only pass over everything you touched.
 - Resize pass at 320/768/1440. Console clean. Dark mode checked if the project supports it.
