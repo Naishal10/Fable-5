@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Nightjar — a late-night vinyl listening bar. Audiophile hi-fi sound, rare records, low-lit rooms, natural wine. Open 8pm–3am.">
+<title>Nightjar — Late-Night Vinyl Listening Bar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23171310'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23b3a690' stroke-width='1'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23b3a690' stroke-width='.6'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%23e0a458'/%3E%3Ccircle cx='16' cy='16' r='1.2' fill='%23171310'/%3E%3C/svg%3E">
+<script>
+  // Apply saved theme before first paint to avoid a flash.
+  (function () {
+    try {
+      var t = localStorage.getItem('nightjar-theme');
+      if (t === 'light' || t === 'dark') {
+        document.documentElement.setAttribute('data-theme', t);
+      }
+    } catch (e) { /* storage unavailable; fall back to prefers-color-scheme */ }
+  })();
+</script>
+<style>
+  /* ---------- Tokens ---------- */
+  :root {
+    --bg: #0e0c0a;
+    --bg-raise: #171310;
+    --bg-sink: #0a0908;
+    --ink: #ece4d8;
+    --ink-soft: #b3a690;
+    --line: #2c251d;
+    --accent: #e0a458;
+    --accent-ink: #1a1206;
+    --wine: #8e3b46;
+    --focus: #ffcf87;
+    --shadow: 0 18px 50px rgba(0,0,0,.5);
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f4eee3;
+      --bg-raise: #fdf9f0;
+      --bg-sink: #eae2d2;
+      --ink: #241d14;
+      --ink-soft: #6d6250;
+      --line: #d9cfba;
+      --accent: #a8641c;
+      --accent-ink: #fff6e6;
+      --wine: #7c2d3a;
+      --focus: #8a4d00;
+      --shadow: 0 18px 50px rgba(72,56,32,.18);
+      color-scheme: light;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e0c0a;
+    --bg-raise: #171310;
+    --bg-sink: #0a0908;
+    --ink: #ece4d8;
+    --ink-soft: #b3a690;
+    --line: #2c251d;
+    --accent: #e0a458;
+    --accent-ink: #1a1206;
+    --wine: #8e3b46;
+    --focus: #ffcf87;
+    --shadow: 0 18px 50px rgba(0,0,0,.5);
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #f4eee3;
+    --bg-raise: #fdf9f0;
+    --bg-sink: #eae2d2;
+    --ink: #241d14;
+    --ink-soft: #6d6250;
+    --line: #d9cfba;
+    --accent: #a8641c;
+    --accent-ink: #fff6e6;
+    --wine: #7c2d3a;
+    --focus: #8a4d00;
+    --shadow: 0 18px 50px rgba(72,56,32,.18);
+    color-scheme: light;
+  }
+
+  /* ---------- Base ---------- */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+  h1, h2, h3 { line-height: 1.15; margin: 0 0 .5em; font-weight: 400; letter-spacing: .01em; }
+  h1 { font-size: clamp(2.4rem, 9vw, 5rem); }
+  h2 { font-size: clamp(1.7rem, 5vw, 2.6rem); }
+  h3 { font-size: 1.2rem; }
+  p { margin: 0 0 1em; }
+  a { color: var(--accent); }
+  img, svg { max-width: 100%; height: auto; }
+  .wrap { width: min(68rem, 100% - 2.5rem); margin-inline: auto; }
+  section { padding: clamp(3.5rem, 9vw, 6.5rem) 0; }
+  .kicker {
+    font-family: ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+    font-size: .72rem;
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 1rem;
+  }
+  .muted { color: var(--ink-soft); }
+
+  /* Visible focus everywhere */
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  .skip-link {
+    position: absolute;
+    left: 1rem; top: -4rem;
+    z-index: 100;
+    background: var(--accent);
+    color: var(--accent-ink);
+    padding: .6rem 1rem;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    text-decoration: none;
+    transition: top .15s ease;
+  }
+  .skip-link:focus { top: 1rem; }
+
+  /* ---------- Header / nav ---------- */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .8rem 0;
+  }
+  .brand {
+    font-size: 1.25rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    white-space: nowrap;
+  }
+  .brand-mark {
+    width: 1.3rem; height: 1.3rem; flex: none;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at center, var(--accent) 0 18%, transparent 19%),
+      repeating-radial-gradient(circle at center, var(--ink) 0 1px, transparent 1px 3px);
+    border: 1px solid var(--ink-soft);
+  }
+  .nav-controls { display: flex; align-items: center; gap: .5rem; }
+  .primary-nav ul {
+    list-style: none;
+    margin: 0; padding: 0;
+    display: flex;
+    gap: 1.4rem;
+  }
+  .primary-nav a {
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: .8rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    padding: .35rem .1rem;
+    border-bottom: 2px solid transparent;
+  }
+  .primary-nav a:hover { border-bottom-color: var(--accent); }
+
+  .menu-btn, .theme-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    min-height: 2.4rem;
+    padding: .3rem .8rem;
+  }
+  .menu-btn:hover, .theme-btn:hover { border-color: var(--accent); }
+  .theme-btn .icon { font-size: 1rem; line-height: 1; }
+  .theme-btn .label { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; }
+  .menu-btn { display: none; }
+
+  @media (max-width: 47.9rem) {
+    .menu-btn { display: inline-flex; }
+    .primary-nav {
+      position: absolute;
+      top: 100%;
+      left: 0; right: 0;
+      background: var(--bg-raise);
+      border-bottom: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      display: none;
+    }
+    .primary-nav.open { display: block; }
+    .primary-nav ul {
+      flex-direction: column;
+      gap: 0;
+      padding: .6rem 1.25rem 1rem;
+    }
+    .primary-nav a {
+      display: block;
+      padding: .85rem .25rem;
+      border-bottom: 1px solid var(--line);
+      font-size: .9rem;
+    }
+    .primary-nav li:last-child a { border-bottom: none; }
+    .theme-btn .label { display: none; }
+  }
+  @media (max-width: 26rem) {
+    .header-bar { gap: .5rem; }
+    .brand { font-size: 1.05rem; letter-spacing: .12em; }
+    .menu-btn .label { display: none; }
+    .menu-btn, .theme-btn { padding: .3rem .6rem; min-width: 2.4rem; }
+    .nav-controls { gap: .35rem; }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    padding: clamp(4rem, 12vw, 8rem) 0 clamp(3.5rem, 10vw, 7rem);
+    overflow: hidden;
+    background:
+      radial-gradient(60rem 30rem at 80% -10%, color-mix(in srgb, var(--wine) 26%, transparent), transparent 70%),
+      radial-gradient(50rem 26rem at -10% 110%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+      var(--bg-sink);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+  .hero p.lede {
+    font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+    color: var(--ink-soft);
+    max-width: 34ch;
+  }
+  .hero-hours {
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: .78rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 2rem;
+  }
+  .cta-row { display: flex; flex-wrap: wrap; gap: .8rem; }
+  .btn {
+    display: inline-block;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: .82rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: .85rem 1.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+  }
+  .btn-solid { background: var(--accent); color: var(--accent-ink); }
+  .btn-solid:hover { filter: brightness(1.08); }
+  .btn-ghost { color: var(--ink); border-color: var(--line); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* CSS vinyl record */
+  .record-scene { display: grid; place-items: center; min-width: 0; }
+  .record {
+    width: min(21rem, 82vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    position: relative;
+    background:
+      radial-gradient(circle at 34% 30%, rgba(255,255,255,.16), transparent 42%),
+      repeating-radial-gradient(circle at center,
+        #14110e 0 2px, #201b16 2px 4px);
+    box-shadow: var(--shadow);
+    animation: spin 14s linear infinite;
+  }
+  .record::before { /* label */
+    content: "";
+    position: absolute;
+    inset: 33%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at center, var(--bg) 0 9%, transparent 10%),
+      conic-gradient(from 40deg, var(--wine), #5c2530, var(--wine));
+    border: 2px solid #14110e;
+  }
+  .record::after { /* sheen */
+    content: "";
+    position: absolute;
+    inset: 4%;
+    border-radius: 50%;
+    background: conic-gradient(from 210deg,
+      transparent 0 12%, rgba(255,255,255,.07) 16%, transparent 22%,
+      transparent 55%, rgba(255,255,255,.05) 60%, transparent 66%);
+    pointer-events: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .record { animation: none; } }
+
+  @media (max-width: 47.9rem) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .record-scene { order: -1; }
+    .record { width: min(13rem, 62vw); }
+  }
+
+  /* ---------- Concept ---------- */
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+    gap: 1.2rem;
+    margin-top: 2rem;
+  }
+  .card {
+    background: var(--bg-raise);
+    border: 1px solid var(--line);
+    border-radius: .6rem;
+    padding: 1.5rem;
+  }
+  .card h3 { color: var(--accent); font-size: 1.05rem; letter-spacing: .04em; }
+  .card p { margin: 0; color: var(--ink-soft); font-size: .98rem; }
+
+  /* ---------- Programme ---------- */
+  .programme { background: var(--bg-sink); border-block: 1px solid var(--line); }
+  .prog-list { list-style: none; margin: 2rem 0 0; padding: 0; }
+  .prog-list li {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1rem 2rem;
+    padding: 1.3rem 0;
+    border-bottom: 1px solid var(--line);
+    align-items: baseline;
+  }
+  .prog-list li:first-child { border-top: 1px solid var(--line); }
+  .prog-day {
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: .75rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .prog-list h3 { margin-bottom: .2em; font-size: 1.25rem; }
+  .prog-list p { margin: 0; color: var(--ink-soft); font-size: .98rem; max-width: 58ch; }
+  @media (max-width: 35rem) {
+    .prog-list li { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+  }
+
+  /* ---------- Rooms / sound ---------- */
+  .rooms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: 1.2rem;
+    margin-top: 2rem;
+  }
+  .room { border-top: 3px solid var(--wine); }
+  .spec-list {
+    list-style: none;
+    margin: 2.5rem 0 0;
+    padding: 1.5rem;
+    background: var(--bg-raise);
+    border: 1px solid var(--line);
+    border-radius: .6rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+    gap: 1rem 2rem;
+    font-size: .95rem;
+  }
+  .spec-list strong {
+    display: block;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: .7rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: .25rem;
+  }
+  .spec-list span { color: var(--ink-soft); }
+
+  /* ---------- Membership ---------- */
+  .membership { background: var(--bg-sink); border-block: 1px solid var(--line); }
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: 1.2rem;
+    margin-top: 2rem;
+  }
+  .tier {
+    background: var(--bg-raise);
+    border: 1px solid var(--line);
+    border-radius: .6rem;
+    padding: 1.8rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .tier.featured { border-color: var(--accent); position: relative; }
+  .tier.featured::before {
+    content: "Most loved";
+    position: absolute;
+    top: -.7rem; left: 1.25rem;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: .62rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    padding: .25rem .7rem;
+    border-radius: 999px;
+  }
+  .tier h3 { font-size: 1.15rem; }
+  .price { font-size: 2rem; margin: .2rem 0 .1rem; }
+  .price small { font-size: .85rem; color: var(--ink-soft); font-family: ui-sans-serif, system-ui, sans-serif; }
+  .tier ul { list-style: none; margin: 1rem 0 1.5rem; padding: 0; color: var(--ink-soft); font-size: .95rem; flex: 1; }
+  .tier ul li { padding: .4rem 0 .4rem 1.3rem; position: relative; border-bottom: 1px dotted var(--line); }
+  .tier ul li::before { content: "◆"; position: absolute; left: 0; color: var(--wine); font-size: .6rem; top: .75rem; }
+  .walkin-note {
+    margin-top: 1.8rem;
+    padding: 1.1rem 1.4rem;
+    border-left: 3px solid var(--accent);
+    background: var(--bg-raise);
+    color: var(--ink-soft);
+    font-size: .98rem;
+  }
+  .walkin-note p { margin: 0; }
+
+  /* ---------- Location ---------- */
+  .loc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    margin-top: 2rem;
+    align-items: start;
+  }
+  @media (max-width: 47.9rem) { .loc-grid { grid-template-columns: minmax(0, 1fr); } }
+  .hours-table { width: 100%; border-collapse: collapse; font-size: .98rem; }
+  .hours-table caption {
+    text-align: left;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: .72rem;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding-bottom: .8rem;
+  }
+  .hours-table th, .hours-table td {
+    text-align: left;
+    padding: .55rem 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 400;
+  }
+  .hours-table td { color: var(--ink-soft); text-align: right; }
+  address { font-style: normal; color: var(--ink-soft); }
+  address strong { color: var(--ink); font-weight: 400; font-size: 1.15rem; display: block; margin-bottom: .3rem; }
+  .map-sketch {
+    margin-top: 1.4rem;
+    border: 1px solid var(--line);
+    border-radius: .6rem;
+    overflow: hidden;
+    background: var(--bg-raise);
+  }
+  .map-sketch svg { display: block; width: 100%; height: auto; }
+
+  /* ---------- Footer ---------- */
+  .site-footer {
+    border-top: 1px solid var(--line);
+    background: var(--bg-sink);
+    padding: 2.5rem 0 3rem;
+    font-size: .9rem;
+    color: var(--ink-soft);
+  }
+  .footer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .footer-bar nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 1.4rem; margin: 0; padding: 0; }
+  .footer-bar a { color: var(--ink-soft); text-decoration: none; }
+  .footer-bar a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="wrap header-bar">
+    <a class="brand" href="#top" aria-label="Nightjar — home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      Nightjar
+    </a>
+    <nav class="primary-nav" id="primary-nav" aria-label="Main">
+      <ul>
+        <li><a href="#concept">Concept</a></li>
+        <li><a href="#programme">Programme</a></li>
+        <li><a href="#rooms">Rooms &amp; Sound</a></li>
+        <li><a href="#membership">Membership</a></li>
+        <li><a href="#visit">Visit</a></li>
+      </ul>
+    </nav>
+    <div class="nav-controls">
+      <button class="theme-btn" id="theme-toggle" type="button" aria-pressed="false">
+        <span class="icon" aria-hidden="true" id="theme-icon">☾</span>
+        <span class="label" id="theme-label">Theme</span>
+      </button>
+      <button class="menu-btn" id="menu-toggle" type="button" aria-label="Menu"
+              aria-expanded="false" aria-controls="primary-nav">
+        <span aria-hidden="true" id="menu-icon">☰</span>
+        <span class="label">Menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ======= Hero ======= -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="hero-hours">Open nightly · 8pm — 3am</p>
+        <h1 id="hero-title">Listen closer.</h1>
+        <p class="lede">A late-night vinyl listening bar. Rare records on an audiophile hi-fi system, natural wine in hand, lights down low.</p>
+        <div class="cta-row">
+          <a class="btn btn-solid" href="#membership">Become a member</a>
+          <a class="btn btn-ghost" href="#programme">Tonight’s programme</a>
+        </div>
+      </div>
+      <div class="record-scene" aria-hidden="true">
+        <div class="record"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= Concept ======= -->
+  <section id="concept" aria-labelledby="concept-title">
+    <div class="wrap">
+      <span class="kicker">The idea</span>
+      <h2 id="concept-title">A bar built around the act of listening</h2>
+      <p class="muted" style="max-width:60ch">Nightjar borrows from the Tokyo kissa tradition: a room tuned for music first, conversation second. One record plays at a time, front to back, on a system most people will never hear anywhere else. You come for the sound; the wine keeps you company.</p>
+      <div class="concept-grid">
+        <div class="card">
+          <h3>The library</h3>
+          <p>Around 9,000 records — spiritual jazz, dub, kosmische, city pop, minimal, and a wall of private-press oddities you can request at the bar.</p>
+        </div>
+        <div class="card">
+          <h3>The sound</h3>
+          <p>Horn-loaded speakers, valve amplification, and an acoustically treated room. Loud enough to feel, quiet enough to talk.</p>
+        </div>
+        <div class="card">
+          <h3>The wine</h3>
+          <p>A short, changing list of natural and low-intervention wines by the glass, plus sake, amaro, and a proper late-night coffee.</p>
+        </div>
+        <div class="card">
+          <h3>The hour</h3>
+          <p>We open at 8pm and pour until 3am. The best seat in the house is the one you find at 1am on a Tuesday.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= Programme ======= -->
+  <section class="programme" id="programme" aria-labelledby="programme-title">
+    <div class="wrap">
+      <span class="kicker">The weekly programme</span>
+      <h2 id="programme-title">Every night has a shape</h2>
+      <ul class="prog-list">
+        <li>
+          <span class="prog-day">Tuesday</span>
+          <div>
+            <h3>Needle Drop</h3>
+            <p>Staff picks from the new-arrivals crate, played first pressing to last. Quietest night of the week — bring someone who actually listens.</p>
+          </div>
+        </li>
+        <li>
+          <span class="prog-day">Wednesday</span>
+          <div>
+            <h3>Deep Cuts: Jazz</h3>
+            <p>Spiritual and modal jazz from the vault — Strata-East, Black Jazz, Japanese Three Blind Mice pressings — hosted by our head selector.</p>
+          </div>
+        </li>
+        <li>
+          <span class="prog-day">Thursday</span>
+          <div>
+            <h3>Guest Selector</h3>
+            <p>A visiting collector, producer, or shop owner brings their own crate. Three hours, no requests, no phones on the bar.</p>
+          </div>
+        </li>
+        <li>
+          <span class="prog-day">Friday</span>
+          <div>
+            <h3>Low End Theory</h3>
+            <p>Dub, dancehall, and bass-forward pressings that show off what the subs can do. The loudest we ever get.</p>
+          </div>
+        </li>
+        <li>
+          <span class="prog-day">Saturday</span>
+          <div>
+            <h3>Album of the Night</h3>
+            <p>One landmark album, played in full at midnight on the main system, lights down. Doors at 8; the record is announced at 11.</p>
+          </div>
+        </li>
+        <li>
+          <span class="prog-day">Sunday</span>
+          <div>
+            <h3>Slow Sunday</h3>
+            <p>Ambient, kosmische, and long-form minimalism. Table service only, half-price carafes, closing early at 1am.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ======= Rooms & sound ======= -->
+  <section id="rooms" aria-labelledby="rooms-title">
+    <div class="wrap">
+      <span class="kicker">Rooms &amp; sound</span>
+      <h2 id="rooms-title">Three rooms, one obsession</h2>
+      <div class="rooms-grid">
+        <div class="card room">
+          <h3>The Main Room</h3>
+          <p>Forty seats around the big system. Cork walls, wool drapes, and a listening position at every table. This is where the album plays.</p>
+        </div>
+        <div class="card room">
+          <h3>The Snug</h3>
+          <p>A twelve-seat side room with its own smaller rig and a softer programme. Bookable for members; first-come after midnight.</p>
+        </div>
+        <div class="card room">
+          <h3>The Counter</h3>
+          <p>Eight stools facing the turntables and the wine fridge. Watch the selector work, ask about the record, order by pointing.</p>
+        </div>
+      </div>
+      <ul class="spec-list" aria-label="Sound system specifications">
+        <li><strong>Turntables</strong> <span>Two idler-drive decks, rebuilt in-house, with moving-coil cartridges</span></li>
+        <li><strong>Amplification</strong> <span>All-valve mono blocks, 300B output stage, point-to-point wired</span></li>
+        <li><strong>Speakers</strong> <span>Horn-loaded two-ways on the main system with twin folded-horn subs</span></li>
+        <li><strong>The room</strong> <span>Floated floor, cork and lime plaster, tuned to a 0.4s decay</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ======= Membership ======= -->
+  <section class="membership" id="membership" aria-labelledby="membership-title">
+    <div class="wrap">
+      <span class="kicker">Membership &amp; pricing</span>
+      <h2 id="membership-title">Join the flock — or just walk in</h2>
+      <div class="tiers">
+        <div class="tier">
+          <h3>Night Owl</h3>
+          <p class="price">$25<small> / month</small></p>
+          <ul>
+            <li>Priority entry every night</li>
+            <li>One guest per visit</li>
+            <li>Members’ price on wine by the glass</li>
+            <li>Monthly listening notes by post</li>
+          </ul>
+          <a class="btn btn-ghost" href="#visit">Enquire at the bar</a>
+        </div>
+        <div class="tier featured">
+          <h3>Selector</h3>
+          <p class="price">$60<small> / month</small></p>
+          <ul>
+            <li>Everything in Night Owl</li>
+            <li>Snug bookings, two per month</li>
+            <li>Request slots from the library</li>
+            <li>Invitations to closed listening sessions</li>
+            <li>First option on Album of the Night seats</li>
+          </ul>
+          <a class="btn btn-solid" href="#visit">Enquire at the bar</a>
+        </div>
+        <div class="tier">
+          <h3>Patron</h3>
+          <p class="price">$500<small> / year</small></p>
+          <ul>
+            <li>Everything in Selector</li>
+            <li>A named seat in the Main Room</li>
+            <li>Annual pressing from our archive</li>
+            <li>Bring the room: one private night a year</li>
+          </ul>
+          <a class="btn btn-ghost" href="#visit">Enquire at the bar</a>
+        </div>
+      </div>
+      <div class="walkin-note">
+        <p><strong>Walk-ins are always welcome.</strong> No cover before 10pm; $10 after, redeemable at the bar. Membership buys priority and privileges, never the door.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= Location & hours ======= -->
+  <section id="visit" aria-labelledby="visit-title">
+    <div class="wrap">
+      <span class="kicker">Location &amp; hours</span>
+      <h2 id="visit-title">Find us after dark</h2>
+      <div class="loc-grid">
+        <div>
+          <address>
+            <strong>Nightjar</strong>
+            14 Mercer Alley, Lower Basement<br>
+            Old Quarter, the city<br><br>
+            <a href="tel:+15550140314">+1 (555) 014-0314</a><br>
+            <a href="mailto:hello@nightjar.bar">hello@nightjar.bar</a>
+          </address>
+          <div class="map-sketch">
+            <svg viewBox="0 0 400 240" role="img" aria-label="Sketch map: Nightjar sits on Mercer Alley between Canal Street and the Old Quarter station">
+              <rect width="400" height="240" fill="var(--bg-sink)"/>
+              <path d="M0 60 H400" stroke="var(--line)" stroke-width="14"/>
+              <path d="M0 180 H400" stroke="var(--line)" stroke-width="14"/>
+              <path d="M120 0 V240" stroke="var(--line)" stroke-width="10"/>
+              <path d="M290 0 V240" stroke="var(--line)" stroke-width="10"/>
+              <text x="14" y="52" fill="var(--ink-soft)" font-size="12" font-family="sans-serif">Canal St</text>
+              <text x="14" y="172" fill="var(--ink-soft)" font-size="12" font-family="sans-serif">Mercer Alley</text>
+              <circle cx="205" cy="180" r="10" fill="var(--wine)"/>
+              <circle cx="205" cy="180" r="4" fill="var(--accent)"/>
+              <text x="222" y="207" fill="var(--ink)" font-size="13" font-family="sans-serif">Nightjar</text>
+              <rect x="282" y="52" width="16" height="16" fill="var(--accent)"/>
+              <text x="304" y="46" fill="var(--ink-soft)" font-size="12" font-family="sans-serif">Old Quarter Stn</text>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <table class="hours-table">
+            <caption>Hours</caption>
+            <tbody>
+              <tr><th scope="row">Monday</th><td>Closed</td></tr>
+              <tr><th scope="row">Tuesday</th><td>8pm — 3am</td></tr>
+              <tr><th scope="row">Wednesday</th><td>8pm — 3am</td></tr>
+              <tr><th scope="row">Thursday</th><td>8pm — 3am</td></tr>
+              <tr><th scope="row">Friday</th><td>8pm — 3am</td></tr>
+              <tr><th scope="row">Saturday</th><td>8pm — 3am</td></tr>
+              <tr><th scope="row">Sunday</th><td>8pm — 1am</td></tr>
+            </tbody>
+          </table>
+          <p class="muted" style="margin-top:1.4rem;font-size:.95rem">Last records go on at 2:15am. The room is seated; if we’re full, we’ll take your name and text you when a table opens. Please keep voices low in the Main Room during Album of the Night.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-bar">
+    <p>© 2026 Nightjar Listening Bar. One record at a time.</p>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="#concept">Concept</a></li>
+        <li><a href="#programme">Programme</a></li>
+        <li><a href="#membership">Membership</a></li>
+        <li><a href="#visit">Visit</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Theme toggle ---------- */
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-toggle');
+  var icon = document.getElementById('theme-icon');
+  var label = document.getElementById('theme-label');
+  var media = window.matchMedia('(prefers-color-scheme: light)');
+
+  function currentTheme() {
+    var explicit = root.getAttribute('data-theme');
+    if (explicit === 'light' || explicit === 'dark') return explicit;
+    return media.matches ? 'light' : 'dark';
+  }
+  function renderThemeButton() {
+    var t = currentTheme();
+    var isDark = t === 'dark';
+    icon.textContent = isDark ? '☾' : '☀';
+    label.textContent = isDark ? 'Dark' : 'Light';
+    btn.setAttribute('aria-pressed', String(isDark));
+    btn.setAttribute('aria-label', 'Switch to ' + (isDark ? 'light' : 'dark') + ' theme');
+  }
+  btn.addEventListener('click', function () {
+    var next = currentTheme() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('nightjar-theme', next); } catch (e) { /* ignore */ }
+    renderThemeButton();
+  });
+  if (media.addEventListener) {
+    media.addEventListener('change', renderThemeButton);
+  }
+  renderThemeButton();
+
+  /* ---------- Mobile navigation ---------- */
+  var menuBtn = document.getElementById('menu-toggle');
+  var menuIcon = document.getElementById('menu-icon');
+  var nav = document.getElementById('primary-nav');
+
+  function setMenu(open) {
+    nav.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuIcon.textContent = open ? '✕' : '☰';
+  }
+  menuBtn.addEventListener('click', function () {
+    setMenu(!nav.classList.contains('open'));
+  });
+  nav.addEventListener('click', function (e) {
+    if (e.target.closest('a')) setMenu(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && nav.classList.contains('open')) {
+      setMenu(false);
+      menuBtn.focus();
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (nav.classList.contains('open') &&
+        !nav.contains(e.target) && !menuBtn.contains(e.target)) {
+      setMenu(false);
+    }
+  });
+})();
+</script>
+</body>
+</html>

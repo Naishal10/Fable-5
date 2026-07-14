@@ -1,0 +1,1245 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nightjar — a late-night vinyl listening bar</title>
+<meta name="description" content="Nightjar is a late-night listening bar: a single-ended tube system, four thousand rare records, low light and natural wine. Open 8 pm till 3, Tuesday to Sunday. Membership and walk-ins welcome.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4ece0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15100d" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nightjar — a late-night vinyl listening bar">
+<meta property="og:description" content="A single-ended tube system, four thousand rare records, low light and natural wine. Open 8 pm till 3, Tuesday to Sunday.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2315100d'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23e8a24c' stroke-width='1' opacity='.35'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%23e8a24c' stroke-width='1' opacity='.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e8a24c'/%3E%3Ccircle cx='16' cy='16' r='1' fill='%2315100d'/%3E%3C/svg%3E">
+
+<script>
+  // Set the theme before first paint to avoid a flash. Only override the
+  // system preference when the visitor has explicitly chosen one.
+  (function () {
+    try {
+      var t = localStorage.getItem('nightjar-theme');
+      if (t === 'dark' || t === 'light') {
+        document.documentElement.setAttribute('data-theme', t);
+      }
+    } catch (e) {}
+  })();
+</script>
+
+<style>
+  /* ============================================================
+     NIGHTJAR — tokens
+     Concept: "the needle drops and the room goes quiet."
+     Direction: editorial + mono accent (a set list / liner notes).
+     Dark = the true mode (a night bar). Light = a printed
+     programme on cream paper.
+     ============================================================ */
+  :root {
+    /* type */
+    --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+    --fs-eyebrow: 0.75rem;
+    --fs-small: 0.82rem;
+    --fs-body: 1.0625rem;
+    --fs-lead: clamp(1.15rem, 1.04rem + 0.5vw, 1.4rem);
+    --fs-h3: clamp(1.25rem, 1.1rem + 0.7vw, 1.6rem);
+    --fs-h2: clamp(1.95rem, 1.45rem + 2.1vw, 3.1rem);
+    --fs-h1: clamp(2.7rem, 1.7rem + 4.6vw, 5.2rem);
+    --fs-mega: clamp(3rem, 1.6rem + 6vw, 6rem);
+
+    /* spacing scale (4 / 8 base) */
+    --sp-1: 0.25rem; --sp-2: 0.5rem; --sp-3: 0.75rem; --sp-4: 1rem;
+    --sp-5: 1.5rem; --sp-6: 2rem; --sp-7: 3rem; --sp-8: 4rem;
+    --sp-9: 6rem; --sp-10: 8rem;
+
+    --radius: 4px;
+    --radius-lg: 10px;
+    --maxw: 1200px;
+    --measure: 66ch;
+    --border-w: 1px;
+
+    --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --dur-fast: 130ms;
+    --dur: 220ms;
+    --dur-slow: 420ms;
+
+    /* ---- LIGHT: a printed programme on warm cream paper ---- */
+    --bg: #f4ece0;
+    --bg-2: #efe4d4;
+    --surface: #fbf6ee;
+    --surface-2: #f6eee0;
+    --ink: #241d18;
+    --ink-2: #5f5347;
+    --ink-3: #6a5d4e;
+    --line: #ddceb9;
+    --line-strong: #cdb99e;
+    --accent: #985417;        /* amber, as text on cream (AA on all light grounds) */
+    --accent-bright: #c9772a; /* amber, for fills / art */
+    --accent-soft: #f0dcbf;
+    --wine: #7c2d33;
+    --on-accent: #fbf3e6;
+    --glow: rgba(201, 119, 42, 0.16);
+    --shadow-1: 0 1px 2px rgba(51, 34, 18, 0.06), 0 2px 8px rgba(51, 34, 18, 0.05);
+    --shadow-2: 0 4px 12px -2px rgba(51, 34, 18, 0.12), 0 12px 32px -8px rgba(51, 34, 18, 0.12);
+    --nav-bg: rgba(244, 236, 224, 0.82);
+    --focus: #a85f1f;
+    --disc-bg: #241d18;      /* the record body always reads dark */
+    --disc-groove: rgba(232, 162, 76, 0.5);
+    --scrim: rgba(20, 15, 12, 0.04);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15100d;
+      --bg-2: #100c09;
+      --surface: #1e1712;
+      --surface-2: #271e17;
+      --ink: #efe6da;
+      --ink-2: #b7aa9a;
+      --ink-3: #8b7f70;
+      --line: #33291f;
+      --line-strong: #493a2b;
+      --accent: #e8a24c;
+      --accent-bright: #f0ad5b;
+      --accent-soft: #3a2b1a;
+      --wine: #c26a6c;
+      --on-accent: #1a120a;
+      --glow: rgba(232, 162, 76, 0.14);
+      --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-2: 0 6px 18px -4px rgba(0, 0, 0, 0.55), 0 18px 40px -12px rgba(0, 0, 0, 0.6);
+      --nav-bg: rgba(21, 16, 13, 0.74);
+      --focus: #e8a24c;
+      --disc-bg: #0d0a07;
+      --disc-groove: rgba(232, 162, 76, 0.42);
+      --scrim: rgba(0, 0, 0, 0.22);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #15100d;
+    --bg-2: #100c09;
+    --surface: #1e1712;
+    --surface-2: #271e17;
+    --ink: #efe6da;
+    --ink-2: #b7aa9a;
+    --ink-3: #8b7f70;
+    --line: #33291f;
+    --line-strong: #493a2b;
+    --accent: #e8a24c;
+    --accent-bright: #f0ad5b;
+    --accent-soft: #3a2b1a;
+    --wine: #c26a6c;
+    --on-accent: #1a120a;
+    --glow: rgba(232, 162, 76, 0.14);
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 10px rgba(0, 0, 0, 0.35);
+    --shadow-2: 0 6px 18px -4px rgba(0, 0, 0, 0.55), 0 18px 40px -12px rgba(0, 0, 0, 0.6);
+    --nav-bg: rgba(21, 16, 13, 0.74);
+    --focus: #e8a24c;
+    --disc-bg: #0d0a07;
+    --disc-groove: rgba(232, 162, 76, 0.42);
+    --scrim: rgba(0, 0, 0, 0.22);
+  }
+
+  /* ---------------- reset ---------------- */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--fs-body);
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+    overflow-wrap: break-word;
+  }
+  /* Let grid tracks shrink below their items' min-content (minmax(auto,1fr))
+     so long unbreakable strings never inflate a column past the viewport. */
+  .hero-grid > *, .concept-grid > *, .system > *, .room-cards > *,
+  .tiers > *, .visit-grid > *, .foot-grid > *, .prog-head > * { min-width: 0; }
+  img, svg { display: block; max-width: 100%; }
+  h1, h2, h3, h4, p, figure, ul, ol, dl, dd { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  button { font: inherit; color: inherit; }
+  :focus:not(:focus-visible) { outline: none; }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  ::selection { background: var(--accent-bright); color: var(--on-accent); }
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: var(--bg-2); }
+  ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 20px; border: 3px solid var(--bg-2); }
+  html { scrollbar-color: var(--line-strong) var(--bg-2); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+
+  /* ---------------- shared layout ---------------- */
+  .wrap { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: clamp(1.15rem, 4vw, 3rem); }
+  .section { padding-block: clamp(3.5rem, 8vw, 7rem); }
+  .prose { max-width: var(--measure); }
+
+  /* skip link */
+  .skip {
+    position: absolute; left: 1rem; top: -100px;
+    background: var(--accent-bright); color: var(--on-accent);
+    padding: 0.6rem 1rem; border-radius: var(--radius); z-index: 200;
+    text-decoration: none; font-weight: 600; font-size: var(--fs-small);
+    transition: top var(--dur) var(--ease);
+  }
+  .skip:focus { top: 1rem; }
+
+  /* eyebrow / kicker */
+  .kicker {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-eyebrow);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 var(--sp-4);
+  }
+  .kicker::before {
+    content: ""; inline-size: 0.62rem; block-size: 0.62rem; flex: none;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, var(--bg) 0 22%, transparent 23%),
+      conic-gradient(from 0deg, var(--accent-bright), var(--wine), var(--accent-bright));
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  h1, h2, h3 { font-family: var(--font-serif); font-weight: 600; line-height: 1.08; letter-spacing: -0.012em; }
+  h2 { font-size: var(--fs-h2); line-height: 1.1; text-wrap: balance; }
+  h3 { font-size: var(--fs-h3); line-height: 1.18; letter-spacing: -0.008em; }
+  p { text-wrap: pretty; }
+  .lead { font-size: var(--fs-lead); line-height: 1.5; color: var(--ink-2); }
+  .em { font-style: italic; color: var(--accent); }
+  .num { font-variant-numeric: tabular-nums lining-nums; }
+
+  /* buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    font-family: var(--font-sans);
+    font-size: 0.97rem; font-weight: 600; line-height: 1;
+    padding: 0.85rem 1.4rem;
+    border-radius: 100px;
+    border: var(--border-w) solid transparent;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: transform var(--dur-fast) var(--ease), background-color var(--dur) var(--ease),
+                border-color var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  .btn-primary { background: var(--accent-bright); color: var(--on-accent); box-shadow: var(--shadow-1); }
+  .btn-primary:hover { background: var(--accent); box-shadow: var(--shadow-2); }
+  .btn-primary:active { transform: scale(0.975); }
+  .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--scrim); }
+  .btn-ghost:active { transform: scale(0.975); }
+  .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+  /* ============================================================
+     NAV
+     ============================================================ */
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--nav-bg);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    border-bottom: var(--border-w) solid transparent;
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  .nav[data-scrolled="true"] { border-bottom-color: var(--line); box-shadow: var(--shadow-1); }
+  .nav-inner {
+    display: flex; align-items: center; gap: var(--sp-4);
+    min-block-size: 64px;
+    max-width: var(--maxw); margin-inline: auto;
+    padding-inline: clamp(1.15rem, 4vw, 3rem);
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    font-family: var(--font-serif); font-weight: 600; font-size: 1.32rem;
+    letter-spacing: -0.01em; color: var(--ink); text-decoration: none;
+    margin-inline-end: auto; flex: none;
+  }
+  .brand:focus-visible { outline-offset: 5px; }
+  .brand .disc-mark { inline-size: 26px; block-size: 26px; flex: none; }
+  .brand .disc-mark .spin { transform-origin: 16px 16px; }
+
+  .nav-links { display: flex; align-items: center; gap: 0.35rem; list-style: none; }
+  .nav-links a {
+    display: block; padding: 0.5rem 0.75rem; border-radius: var(--radius);
+    font-size: 0.92rem; font-weight: 500; color: var(--ink-2); text-decoration: none;
+    transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+  }
+  .nav-links a:hover { color: var(--ink); background: var(--scrim); }
+  .nav-links a[aria-current="page"] { color: var(--accent); }
+  .nav-actions { display: flex; align-items: center; gap: 0.4rem; flex: none; }
+
+  .theme-toggle {
+    inline-size: 44px; block-size: 44px; flex: none;
+    display: inline-grid; place-items: center;
+    background: transparent; border: var(--border-w) solid var(--line-strong);
+    border-radius: 50%; cursor: pointer; color: var(--ink);
+    transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+  }
+  .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+  .theme-toggle svg { inline-size: 19px; block-size: 19px; }
+  .theme-toggle .moon { display: none; }
+  .theme-toggle .sun { display: block; }
+  :root[data-theme="dark"] .theme-toggle .moon,
+  html:not([data-theme="light"]) .theme-toggle .moon { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-toggle .sun { display: none; }
+    :root:not([data-theme="light"]) .theme-toggle .moon { display: block; }
+  }
+  :root[data-theme="dark"] .theme-toggle .sun { display: none; }
+  :root[data-theme="dark"] .theme-toggle .moon { display: block; }
+  :root[data-theme="light"] .theme-toggle .sun { display: block; }
+  :root[data-theme="light"] .theme-toggle .moon { display: none; }
+
+  .nav-cta { padding: 0.6rem 1.05rem; font-size: 0.9rem; }
+
+  /* hamburger — only meaningful once JS enhances the nav */
+  .nav-burger { display: none; }
+  .nav[data-enhanced="true"] .nav-burger {
+    inline-size: 44px; block-size: 44px;
+    display: none; place-items: center;
+    background: transparent; border: var(--border-w) solid var(--line-strong);
+    border-radius: 50%; cursor: pointer; color: var(--ink); flex: none;
+  }
+  .nav-burger svg { inline-size: 20px; block-size: 20px; }
+  .nav-burger .ic-close { display: none; }
+  .nav[data-enhanced="true"] .nav-burger[aria-expanded="true"] .ic-open { display: none; }
+  .nav[data-enhanced="true"] .nav-burger[aria-expanded="true"] .ic-close { display: block; }
+
+  @media (max-width: 899px) {
+    .nav[data-enhanced="true"] .nav-burger { display: grid; }
+    .nav[data-enhanced="true"] .nav-cta.desktop-cta { display: none; }
+    .nav[data-enhanced="true"] .nav-links {
+      position: fixed; inset: 64px 0 auto 0;
+      flex-direction: column; align-items: stretch; gap: 0;
+      background: var(--bg);
+      border-bottom: var(--border-w) solid var(--line);
+      padding: var(--sp-3) clamp(1.15rem, 4vw, 3rem) var(--sp-5);
+      box-shadow: var(--shadow-2);
+      transform: translateY(-8px); opacity: 0; visibility: hidden; pointer-events: none;
+      transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease), visibility 0s linear var(--dur);
+    }
+    .nav[data-enhanced="true"] .nav-links.open {
+      transform: translateY(0); opacity: 1; visibility: visible; pointer-events: auto;
+      transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease), visibility 0s;
+    }
+    .nav[data-enhanced="true"] .nav-links a {
+      padding: 0.85rem 0.5rem; font-size: 1.05rem;
+      border-bottom: var(--border-w) solid var(--line);
+    }
+    .nav[data-enhanced="true"] .nav-links .mobile-cta-li { margin-top: var(--sp-4); }
+    .nav[data-enhanced="true"] .nav-links .mobile-cta-li a { border: 0; padding: 0; }
+    .nav[data-enhanced="true"] .nav-links a.mobile-cta { width: 100%; padding: 0.9rem; color: var(--on-accent); }
+    .nav[data-enhanced="true"] .nav-links a.mobile-cta:hover { background: var(--accent); color: var(--on-accent); }
+  }
+  /* Non-enhanced (no-JS) fallback: links wrap and stay usable */
+  @media (max-width: 899px) {
+    .nav:not([data-enhanced="true"]) .nav-inner { flex-wrap: wrap; }
+    .nav:not([data-enhanced="true"]) .nav-links { flex-wrap: wrap; justify-content: center; }
+    .nav:not([data-enhanced="true"]) .nav-cta.desktop-cta { display: none; }
+  }
+  .mobile-cta-li { display: none; }
+  .nav[data-enhanced="true"] .mobile-cta-li { display: block; }
+  @media (min-width: 900px) { .nav[data-enhanced="true"] .mobile-cta-li { display: none; } }
+
+  /* ============================================================
+     HERO
+     ============================================================ */
+  .hero { position: relative; overflow: hidden; padding-block: clamp(2.5rem, 6vw, 5rem) clamp(3rem, 7vw, 6rem); }
+  .hero::before {
+    content: ""; position: absolute; z-index: 0;
+    inset-block-start: -18%; inset-inline-end: -14%;
+    inline-size: min(70vw, 720px); block-size: min(70vw, 720px);
+    background: radial-gradient(circle at 50% 50%, var(--glow) 0%, transparent 62%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 1fr; gap: clamp(2.5rem, 6vw, 4rem);
+    align-items: center;
+  }
+  @media (min-width: 900px) { .hero-grid { grid-template-columns: 1.05fr 0.95fr; } }
+
+  .hero h1 {
+    font-size: var(--fs-h1); letter-spacing: -0.02em; margin-block: 0.2rem var(--sp-5);
+    text-wrap: balance;
+  }
+  .hero h1 .em { display: inline; }
+  .hero .lead { max-width: 42ch; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block: var(--sp-6) var(--sp-4); }
+  .hero-micro { font-size: var(--fs-small); color: var(--ink-3); display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  .hero-micro .dot { color: var(--accent); }
+
+  .proof {
+    display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-6);
+    margin-block-start: var(--sp-7);
+    padding-block-start: var(--sp-5);
+    border-top: var(--border-w) solid var(--line);
+  }
+  .proof li { max-width: 15rem; }
+  .proof .pv { font-family: var(--font-serif); font-size: 1.5rem; color: var(--ink); line-height: 1; }
+  .proof .pl { font-size: var(--fs-small); color: var(--ink-2); margin-top: 0.35rem; }
+
+  /* --- the signature record --- */
+  .turntable { position: relative; justify-self: center; inline-size: min(86vw, 440px); aspect-ratio: 1; }
+  .record {
+    position: absolute; inset: 0; border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, transparent 0 15.5%, var(--accent-soft) 15.5% 27%, transparent 27.4%),
+      repeating-radial-gradient(circle at 50% 50%,
+        var(--disc-bg) 0 2px,
+        color-mix(in oklab, var(--disc-bg) 82%, var(--disc-groove)) 2px 3px),
+      radial-gradient(circle at 50% 50%, var(--disc-bg), #05040300 70%),
+      var(--disc-bg);
+    box-shadow: var(--shadow-2), inset 0 0 60px rgba(0,0,0,0.55);
+    transform-origin: center;
+    animation: spin 8s linear infinite;
+  }
+  .record::before { /* sheen */
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(from 210deg at 50% 50%,
+      transparent 0deg, rgba(255,255,255,0.09) 24deg, transparent 60deg,
+      transparent 200deg, rgba(255,255,255,0.06) 232deg, transparent 268deg);
+    mix-blend-mode: screen; pointer-events: none;
+  }
+  .record-label {
+    position: absolute; inset: 34%; border-radius: 50%;
+    background: radial-gradient(circle at 38% 34%, var(--accent-bright), var(--wine) 92%);
+    display: grid; place-items: center; text-align: center;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
+  }
+  .record-label span {
+    font-family: var(--font-mono); font-size: 0.5rem; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--on-accent); line-height: 1.5;
+  }
+  .record-label::after { /* spindle */
+    content: ""; position: absolute; inline-size: 6%; block-size: 6%;
+    min-inline-size: 5px; min-block-size: 5px;
+    border-radius: 50%; background: var(--bg);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.4);
+  }
+  .tonearm {
+    position: absolute; z-index: 3; inset-block-start: 2%; inset-inline-end: 1%;
+    inline-size: 46%; block-size: 46%; pointer-events: none;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.4));
+  }
+  .platter-glow {
+    position: absolute; inset: -12%; border-radius: 50%; z-index: -1;
+    background: radial-gradient(circle at 50% 55%, var(--glow), transparent 60%);
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .record { animation: none; } }
+
+  /* ============================================================
+     CONCEPT
+     ============================================================ */
+  .concept { background: var(--bg-2); border-block: var(--border-w) solid var(--line); }
+  .concept-grid { display: grid; gap: clamp(2rem, 5vw, 3.5rem); grid-template-columns: 1fr; }
+  @media (min-width: 860px) { .concept-grid { grid-template-columns: 0.85fr 1.15fr; align-items: start; } }
+  .concept h2 { margin-bottom: var(--sp-4); }
+  .concept p + p { margin-top: var(--sp-4); }
+  .concept .lead { color: var(--ink); }
+  blockquote.pull {
+    margin: var(--sp-6) 0 0; padding: var(--sp-5) 0 var(--sp-2) var(--sp-5);
+    border-left: 2px solid var(--accent);
+    font-family: var(--font-serif); font-style: italic;
+    font-size: clamp(1.3rem, 1.05rem + 1vw, 1.75rem); line-height: 1.35; color: var(--ink);
+    text-wrap: balance;
+  }
+  blockquote.pull cite { display: block; margin-top: var(--sp-3); font-style: normal;
+    font-family: var(--font-mono); font-size: var(--fs-small); letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-3); }
+
+  .tenets { list-style: none; margin-top: var(--sp-6); display: grid; gap: var(--sp-2); }
+  .tenets li { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem; align-items: baseline;
+    padding-block: var(--sp-3); border-top: var(--border-w) solid var(--line); }
+  .tenets .tn { font-family: var(--font-mono); font-size: var(--fs-small); color: var(--accent);
+    font-variant-numeric: tabular-nums; }
+  .tenets strong { font-weight: 600; color: var(--ink); }
+  .tenets span.d { color: var(--ink-2); }
+
+  /* ============================================================
+     PROGRAMME — a set list
+     ============================================================ */
+  .prog-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: var(--sp-4); margin-bottom: var(--sp-6); }
+  .prog-head p { color: var(--ink-2); max-width: 42ch; }
+  .setlist { border-top: 2px solid var(--ink); }
+  .setlist li {
+    display: grid; gap: 0.25rem 1.5rem;
+    grid-template-columns: 1fr;
+    padding-block: var(--sp-5);
+    border-bottom: var(--border-w) solid var(--line);
+    transition: background-color var(--dur-fast) var(--ease), padding-inline var(--dur) var(--ease);
+  }
+  @media (min-width: 720px) {
+    .setlist li { grid-template-columns: 8.5rem 1fr auto; align-items: baseline; }
+  }
+  .setlist li:hover { background: var(--scrim); }
+  .setlist .day {
+    font-family: var(--font-mono); font-size: var(--fs-small); letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--accent); align-self: baseline;
+  }
+  .setlist .night { font-family: var(--font-serif); font-size: var(--fs-h3); color: var(--ink); letter-spacing: -0.01em; }
+  .setlist .desc { color: var(--ink-2); font-size: 0.98rem; margin-top: 0.35rem; max-width: 52ch; }
+  .setlist .time {
+    font-family: var(--font-mono); font-size: var(--fs-small); color: var(--ink-2);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .setlist li.dark .night { color: var(--ink-3); font-style: italic; font-weight: 500; }
+  .setlist li.dark { opacity: 0.85; }
+  @media (min-width: 720px) {
+    .setlist .desc { grid-column: 2; }
+    .setlist .time { grid-column: 3; text-align: right; align-self: baseline; }
+    .setlist .night { grid-column: 2; }
+    .setlist .day { grid-row: 1 / span 2; }
+  }
+
+  /* ============================================================
+     ROOMS & SYSTEM
+     ============================================================ */
+  .rooms { background: var(--bg-2); border-block: var(--border-w) solid var(--line); }
+  .room-cards { display: grid; gap: var(--sp-5); grid-template-columns: 1fr; margin-top: var(--sp-6); }
+  @media (min-width: 760px) { .room-cards { grid-template-columns: 1fr 1fr; } }
+  .room {
+    position: relative; overflow: hidden;
+    background: var(--surface); border: var(--border-w) solid var(--line);
+    border-radius: var(--radius-lg); padding: clamp(1.4rem, 3vw, 2.2rem);
+    box-shadow: var(--shadow-1);
+  }
+  .room .rk { font-family: var(--font-mono); font-size: var(--fs-eyebrow); letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--accent); }
+  .room h3 { margin: var(--sp-2) 0 var(--sp-3); }
+  .room p { color: var(--ink-2); font-size: 0.98rem; }
+  .room .rmeta { margin-top: var(--sp-4); padding-top: var(--sp-3); border-top: var(--border-w) solid var(--line);
+    font-family: var(--font-mono); font-size: var(--fs-small); color: var(--ink-3); letter-spacing: 0.03em; }
+
+  .system {
+    margin-top: var(--sp-7);
+    display: grid; gap: clamp(2rem, 5vw, 3.5rem); grid-template-columns: 1fr;
+    align-items: center;
+  }
+  @media (min-width: 880px) { .system { grid-template-columns: 0.9fr 1.1fr; } }
+  .system h3 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); margin-bottom: var(--sp-3); }
+  .system p { color: var(--ink-2); }
+  .spec { list-style: none; margin-top: var(--sp-5); }
+  .spec li { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 1rem; align-items: baseline;
+    padding-block: 0.7rem; border-top: var(--border-w) solid var(--line); }
+  .spec li:last-child { border-bottom: var(--border-w) solid var(--line); }
+  .spec .sc { font-family: var(--font-mono); font-size: var(--fs-eyebrow); letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink-3); }
+  .spec .sv { font-weight: 500; color: var(--ink); text-align: right; }
+
+  /* speaker art */
+  .speaker-art { justify-self: center; inline-size: min(78vw, 360px); }
+  .speaker-art svg { inline-size: 100%; height: auto; filter: drop-shadow(var(--shadow-2)); }
+
+  /* ============================================================
+     MEMBERSHIP
+     ============================================================ */
+  .tiers { display: grid; gap: var(--sp-5); grid-template-columns: 1fr; margin-top: var(--sp-6); align-items: stretch; }
+  @media (min-width: 820px) { .tiers { grid-template-columns: repeat(3, 1fr); } }
+  .tier {
+    display: flex; flex-direction: column;
+    background: var(--surface); border: var(--border-w) solid var(--line);
+    border-radius: var(--radius-lg); padding: clamp(1.5rem, 3vw, 2.1rem);
+    box-shadow: var(--shadow-1);
+  }
+  .tier.feature { border-color: var(--accent); box-shadow: var(--shadow-2), 0 0 0 1px var(--accent); }
+  .tier-badge {
+    align-self: flex-start; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--on-accent); background: var(--accent-bright);
+    padding: 0.25rem 0.6rem; border-radius: 100px; margin-bottom: var(--sp-3);
+  }
+  .tier h3 { font-size: 1.4rem; }
+  .tier .price { font-family: var(--font-serif); font-size: 2.6rem; line-height: 1; margin: var(--sp-3) 0 0.15rem;
+    color: var(--ink); font-variant-numeric: tabular-nums; }
+  .tier .price small { font-size: 0.9rem; font-family: var(--font-mono); color: var(--ink-3); letter-spacing: 0.04em; }
+  .tier .tsub { color: var(--ink-2); font-size: 0.95rem; min-height: 2.8em; }
+  .tier ul.feat { list-style: none; margin: var(--sp-4) 0 var(--sp-5); display: grid; gap: 0.6rem; }
+  .tier ul.feat li { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; align-items: start;
+    font-size: 0.95rem; color: var(--ink-2); }
+  .tier ul.feat svg { inline-size: 17px; block-size: 17px; margin-top: 0.28rem; color: var(--accent); flex: none; }
+  .tier .btn { margin-top: auto; width: 100%; }
+  .door-note { margin-top: var(--sp-5); font-size: var(--fs-small); color: var(--ink-3); text-align: center; }
+
+  /* ============================================================
+     VISIT
+     ============================================================ */
+  .visit { background: var(--bg-2); border-block: var(--border-w) solid var(--line); }
+  .visit-grid { display: grid; gap: clamp(2rem, 5vw, 3.5rem); grid-template-columns: 1fr; margin-top: var(--sp-6); }
+  @media (min-width: 820px) { .visit-grid { grid-template-columns: 1fr 1fr; } }
+  .hours { list-style: none; border-top: 2px solid var(--ink); }
+  .hours li { display: flex; justify-content: space-between; gap: 1rem;
+    padding-block: 0.85rem; border-bottom: var(--border-w) solid var(--line); }
+  .hours .hd { font-weight: 500; color: var(--ink); }
+  .hours .ht { font-family: var(--font-mono); font-size: 0.9rem; color: var(--ink-2);
+    font-variant-numeric: tabular-nums; }
+  .hours li.closed .ht { color: var(--ink-3); }
+  .hours li.tonight { color: var(--accent); }
+  .hours li.tonight .hd, .hours li.tonight .ht { color: var(--accent); }
+
+  .place address { font-style: normal; }
+  .place .maprow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.9rem 1rem; margin-top: var(--sp-2); }
+  .place .maprow dd { overflow-wrap: anywhere; }
+  .place .maprow dt { font-family: var(--font-mono); font-size: var(--fs-eyebrow); letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink-3); padding-top: 0.2rem; }
+  .place .maprow dd { color: var(--ink); }
+  .place .maprow dd a { color: var(--accent); }
+  .place .note { margin-top: var(--sp-5); padding: var(--sp-4); background: var(--surface);
+    border: var(--border-w) solid var(--line); border-radius: var(--radius-lg); font-size: 0.95rem; color: var(--ink-2); }
+
+  .minimap {
+    margin-top: var(--sp-5); border-radius: var(--radius-lg); overflow: hidden;
+    border: var(--border-w) solid var(--line); box-shadow: var(--shadow-1);
+    aspect-ratio: 16 / 9; background: var(--surface-2);
+  }
+  .minimap svg { inline-size: 100%; block-size: 100%; }
+
+  /* ============================================================
+     CTA BAND
+     ============================================================ */
+  .cta-band {
+    position: relative; overflow: hidden;
+    background: var(--ink); color: var(--bg);
+    text-align: center;
+  }
+  .cta-band .wrap { position: relative; z-index: 1; padding-block: clamp(3.5rem, 7vw, 6rem); }
+  .cta-band::before {
+    content: ""; position: absolute; inset: 0; z-index: 0; opacity: 0.9;
+    background:
+      radial-gradient(circle at 82% 20%, rgba(232,162,76,0.22), transparent 45%),
+      radial-gradient(circle at 12% 90%, rgba(124,45,51,0.28), transparent 45%);
+  }
+  .cta-band h2 { color: var(--bg); font-size: var(--fs-h2); text-wrap: balance; }
+  .cta-band .kicker { color: var(--accent-bright); }
+  .cta-band p { color: color-mix(in oklab, var(--bg) 78%, var(--ink)); margin: var(--sp-4) auto var(--sp-6);
+    max-width: 46ch; font-size: var(--fs-lead); }
+  .cta-band .btn-primary { background: var(--accent-bright); color: #1a120a; }
+  .cta-band .btn-primary:hover { background: var(--on-accent); background: #f4c17e; }
+
+  /* ============================================================
+     FOOTER
+     ============================================================ */
+  .footer { background: var(--bg); border-top: var(--border-w) solid var(--line); }
+  .footer .wrap { padding-block: clamp(3rem, 6vw, 4.5rem) var(--sp-6); }
+  .foot-grid { display: grid; gap: var(--sp-7); grid-template-columns: 1fr; }
+  @media (min-width: 720px) { .foot-grid { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
+  .foot-brand .brand { font-size: 1.5rem; margin-bottom: var(--sp-3); }
+  .foot-brand p { color: var(--ink-2); font-size: 0.95rem; max-width: 30ch; }
+  .foot-col h2 { font-family: var(--font-mono); font-size: var(--fs-eyebrow); letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-3); margin-bottom: var(--sp-3); font-weight: 600; line-height: 1.3; }
+  .foot-col ul { list-style: none; display: grid; gap: 0.55rem; }
+  .foot-col a { color: var(--ink-2); text-decoration: none; font-size: 0.95rem; }
+  .foot-col a:hover { color: var(--accent); }
+  .foot-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-3);
+    margin-top: var(--sp-7); padding-top: var(--sp-5); border-top: var(--border-w) solid var(--line);
+    font-size: var(--fs-small); color: var(--ink-3); }
+  .foot-bottom a { color: var(--ink-3); }
+  .foot-bottom .fb-links { display: flex; gap: var(--sp-4); flex-wrap: wrap; }
+
+  /* utility */
+  .visually-hidden {
+    position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  [id] { scroll-margin-top: 84px; }
+</style>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="siteNav">
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="Nightjar — home">
+      <svg class="disc-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <g class="spin">
+          <circle cx="16" cy="16" r="15" fill="var(--disc-bg)"/>
+          <circle cx="16" cy="16" r="12" fill="none" stroke="var(--disc-groove)" stroke-width="0.8"/>
+          <circle cx="16" cy="16" r="9.5" fill="none" stroke="var(--disc-groove)" stroke-width="0.8"/>
+          <circle cx="16" cy="16" r="6.2" fill="var(--accent-bright)"/>
+          <circle cx="16" cy="16" r="1.3" fill="var(--bg)"/>
+        </g>
+      </svg>
+      Nightjar
+    </a>
+
+    <nav aria-label="Primary">
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#concept">The bar</a></li>
+        <li><a href="#programme">Programme</a></li>
+        <li><a href="#rooms">Rooms &amp; sound</a></li>
+        <li><a href="#membership">Membership</a></li>
+        <li><a href="#visit">Visit</a></li>
+        <li class="mobile-cta-li"><a class="btn btn-primary mobile-cta" href="#membership">Become a member</a></li>
+      </ul>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to dark theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"/>
+          <path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/>
+        </svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>
+        </svg>
+      </button>
+      <a class="btn btn-primary nav-cta desktop-cta" href="#membership">Become a member</a>
+      <button class="nav-burger" id="navBurger" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+        <svg class="ic-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="ic-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <a id="top" tabindex="-1"></a>
+
+  <!-- HERO -->
+  <section class="hero section" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="kicker">A late-night listening bar · 8 pm till 3</p>
+        <h1 id="hero-title">Where the needle drops, <span class="em">the room goes quiet.</span></h1>
+        <p class="lead">Nightjar is built around a single-ended tube system, four thousand rare records, and the radical idea that a song deserves your full attention. Natural wine. Low light. No talking over the music.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#membership">Become a member</a>
+          <a class="btn btn-ghost" href="#visit">Walk in tonight</a>
+        </div>
+        <p class="hero-micro">Members reserve the listening room <span class="dot" aria-hidden="true">·</span> Walk-ins welcome at the bar</p>
+
+        <ul class="proof">
+          <li><div class="pv num">4,000+</div><div class="pl">rare records on the shelf, catalogued by hand</div></li>
+          <li><div class="pv">Triode</div><div class="pl">single-ended tube amps into horn-loaded speakers</div></li>
+          <li><div class="pv num">6</div><div class="pl">nights a week, each with its own selector</div></li>
+        </ul>
+      </div>
+
+      <div class="turntable" aria-hidden="true">
+        <div class="platter-glow"></div>
+        <div class="record">
+          <div class="record-label"><span>Nightjar<br>Side A</span></div>
+        </div>
+        <svg class="tonearm" viewBox="0 0 100 100" fill="none">
+          <circle cx="82" cy="20" r="12" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.5"/>
+          <circle cx="82" cy="20" r="3.5" fill="var(--accent-bright)"/>
+          <rect x="78.5" y="19" width="10" height="3" rx="1.5" fill="var(--line-strong)"/>
+          <line x1="82" y1="20" x2="40" y2="62" stroke="var(--ink-2)" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M40 62 l-4 6 l7 2 z" fill="var(--ink)"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONCEPT -->
+  <section class="concept section" id="concept" aria-labelledby="concept-title">
+    <div class="wrap concept-grid">
+      <div>
+        <p class="kicker">What is a listening bar</p>
+        <h2 id="concept-title">A room designed around the speakers, not the crowd.</h2>
+      </div>
+      <div class="prose">
+        <p class="lead">The listening bar — the <span class="em">jazz kissa</span> — began in postwar Tokyo: rooms where you paid for a coffee and the privilege of hearing a record played properly, in full, on a system most people could never own.</p>
+        <p>Nightjar keeps the covenant. One record at a time, played from the first groove to the last. A selector who chooses what comes next and tells you what it is. Furniture pointed at the horns. A volume set so the bass moves your sternum and a whisper still carries. We are not a nightclub with good speakers; we are a hi-fi with a bar attached.</p>
+
+        <blockquote class="pull">
+          “Come in from the noise. We’ll play you something you’ve never heard, the way it was meant to be heard.”
+          <cite>— the house rule, printed on every table</cite>
+        </blockquote>
+
+        <ul class="tenets">
+          <li><span class="tn">01</span><span class="d"><strong>Full sides, no skipping.</strong> The selector commits to a record and rides it out. Requests go on a slip; the good ones get played.</span></li>
+          <li><span class="tn">02</span><span class="d"><strong>The listening room is for listening.</strong> Talk lives at the bar. Past the velvet, the music has the floor.</span></li>
+          <li><span class="tn">03</span><span class="d"><strong>Analog to the wall.</strong> Vinyl only, valve amplification, no screens on the floor and no phones in the front row.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROGRAMME -->
+  <section class="section" id="programme" aria-labelledby="prog-title">
+    <div class="wrap">
+      <div class="prog-head">
+        <div>
+          <p class="kicker">The weekly programme</p>
+          <h2 id="prog-title">Six nights, six rooms of sound.</h2>
+        </div>
+        <p>Every night has a resident selector and a mood. Doors at eight; the last record lands somewhere near three. Monday, the room rests.</p>
+      </div>
+
+      <ol class="setlist">
+        <li>
+          <span class="day">Tue</span>
+          <span class="night">First Pressing</span>
+          <span class="desc">New arrivals and rare first pressings, unsleeved for the first time. Bring your ears clean.</span>
+          <span class="time num">8 pm – 2 am</span>
+        </li>
+        <li>
+          <span class="day">Wed</span>
+          <span class="night">Blue Note</span>
+          <span class="desc">Bebop to spiritual jazz, straight off the shelf. Hard bop when it rains.</span>
+          <span class="time num">8 pm – 2 am</span>
+        </li>
+        <li>
+          <span class="day">Thu</span>
+          <span class="night">The Deep End</span>
+          <span class="desc">Dub, ambient, kosmische and long-form listening. Come for the drift, stay for the low end.</span>
+          <span class="time num">8 pm – 3 am</span>
+        </li>
+        <li>
+          <span class="day">Fri</span>
+          <span class="night">After Hours</span>
+          <span class="desc">Soul, disco and boogie held at conversation volume until midnight, then let off the leash.</span>
+          <span class="time num">8 pm – 3 am</span>
+        </li>
+        <li>
+          <span class="day">Sat</span>
+          <span class="night">Guest Selector</span>
+          <span class="desc">A rotating crate-digger takes the room and the whole back wall. Line-up posted each Monday.</span>
+          <span class="time num">8 pm – 3 am</span>
+        </li>
+        <li>
+          <span class="day">Sun</span>
+          <span class="night">Sunday Session</span>
+          <span class="desc">Classical, folk and quiet listening by candlelight. The slow one. Wine and long silences.</span>
+          <span class="time num">8 pm – 1 am</span>
+        </li>
+        <li class="dark">
+          <span class="day">Mon</span>
+          <span class="night">Dark</span>
+          <span class="desc">The room rests, the styli get re-tipped and the shelves get re-filed. Back Tuesday.</span>
+          <span class="time num">Closed</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ROOMS & SOUND -->
+  <section class="rooms section" id="rooms" aria-labelledby="rooms-title">
+    <div class="wrap">
+      <p class="kicker">The rooms &amp; the system</p>
+      <h2 id="rooms-title">Two rooms, one chain of valves.</h2>
+
+      <div class="room-cards">
+        <article class="room">
+          <p class="rk">Room I</p>
+          <h3>The Front Room</h3>
+          <p>Where you arrive. A low-lit bar for natural wine and easy talk, with the music kept at a level that lets a conversation breathe. Walk-ins land here first.</p>
+          <p class="rmeta">Seats 34 · Bar &amp; booths · Talking welcome</p>
+        </article>
+        <article class="room">
+          <p class="rk">Room II</p>
+          <h3>The Listening Room</h3>
+          <p>Past the velvet curtain: a hushed, acoustically-treated room facing the horns, seats angled to the sweet spot. Reserved for members after ten. This is the one people whisper about.</p>
+          <p class="rmeta">Seats 20 · Members after 10 pm · Please, no talking</p>
+        </article>
+      </div>
+
+      <div class="system">
+        <div class="speaker-art" aria-hidden="true">
+          <svg viewBox="0 0 240 300" role="img">
+            <defs>
+              <linearGradient id="cab" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="var(--surface-2)"/>
+                <stop offset="1" stop-color="var(--bg-2)"/>
+              </linearGradient>
+              <radialGradient id="cone" cx="0.42" cy="0.38" r="0.7">
+                <stop offset="0" stop-color="var(--accent-bright)"/>
+                <stop offset="0.75" stop-color="var(--wine)"/>
+                <stop offset="1" stop-color="var(--disc-bg)"/>
+              </radialGradient>
+              <linearGradient id="horn" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="var(--accent-soft)"/>
+                <stop offset="1" stop-color="var(--surface-2)"/>
+              </linearGradient>
+            </defs>
+            <rect x="30" y="14" width="180" height="272" rx="10" fill="url(#cab)" stroke="var(--line-strong)" stroke-width="1.5"/>
+            <rect x="44" y="28" width="152" height="244" rx="6" fill="none" stroke="var(--line)" stroke-width="1"/>
+            <!-- horn tweeter -->
+            <path d="M78 74 h84 l-20 40 h-44 z" fill="url(#horn)" stroke="var(--line-strong)" stroke-width="1"/>
+            <ellipse cx="120" cy="114" rx="22" ry="8" fill="var(--disc-bg)"/>
+            <!-- main driver -->
+            <circle cx="120" cy="196" r="60" fill="var(--disc-bg)" stroke="var(--line-strong)" stroke-width="1.5"/>
+            <circle cx="120" cy="196" r="52" fill="url(#cone)"/>
+            <circle cx="120" cy="196" r="18" fill="var(--disc-bg)"/>
+            <circle cx="120" cy="196" r="5" fill="var(--accent-bright)"/>
+            <circle cx="120" cy="196" r="60" fill="none" stroke="var(--accent)" stroke-width="0.6" opacity="0.4"/>
+          </svg>
+        </div>
+        <div>
+          <h3>The signal path, valve to cone.</h3>
+          <p>Two channels, no digits touched anywhere in the chain. Every component chosen for the room it plays, then measured in it, then left alone.</p>
+          <ul class="spec">
+            <li><span class="sc">Source</span><span class="sv">Idler-drive turntable, low-mass arm</span></li>
+            <li><span class="sc">Cartridge</span><span class="sv">Moving-coil, hand-aligned weekly</span></li>
+            <li><span class="sc">Phono</span><span class="sv">Tube phono stage, passive EQ</span></li>
+            <li><span class="sc">Amplifier</span><span class="sv">Single-ended triode, 8 watts a side</span></li>
+            <li><span class="sc">Speakers</span><span class="sv">Horn-loaded, field-coil, 105 dB</span></li>
+            <li><span class="sc">Room</span><span class="sv">Treated for a flat 40–16k in the seats</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEMBERSHIP -->
+  <section class="section" id="membership" aria-labelledby="mem-title">
+    <div class="wrap">
+      <p class="kicker">Membership &amp; the door</p>
+      <h2 id="mem-title">Walk in for a glass. Join for the room.</h2>
+
+      <div class="tiers">
+        <article class="tier">
+          <h3>Walk-in</h3>
+          <p class="price num">Free</p>
+          <p class="tsub">No card, no list. The bar is yours whenever there’s a stool free.</p>
+          <ul class="feat">
+            <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l3.5 3.5L16 5.5"/></svg>The Front Room bar &amp; booths</li>
+            <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l3.5 3.5L16 5.5"/></svg>The full natural-wine list</li>
+            <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l3.5 3.5L16 5.5"/></svg>One request slip a night</li>
+          </ul>
+          <a class="btn btn-ghost" href="#visit">Plan a visit</a>
+        </article>
+
+        <article class="tier feature" aria-labelledby="tier-member">
+          <span class="tier-badge">Most join this</span>
+          <h3 id="tier-member">Member</h3>
+          <p class="price num">£180<small> / year</small></p>
+          <p class="tsub">A reserved seat in the room and a standing invitation, every week of the year.</p>
+          <ul class="feat">
+            <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l3.5 3.5L16 5.5"/></svg>Everything in Walk-in</li>
+            <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l3.5 3.5L16 5.5"/></svg>Priority entry, no queue</li>
+            <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l3.5 3.5L16 5.5"/></svg>Reserved Listening Room seats after 10</li>
+            <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l3.5 3.5L16 5.5"/></svg>Guest-list for every Saturday selector</li>
+          </ul>
+          <a class="btn btn-primary" href="#membership">Become a member</a>
+        </article>
+
+        <article class="tier">
+          <h3>Patron</h3>
+          <p class="price num">£540<small> / year</small></p>
+          <p class="tsub">For the ones who’d live here. The keys, more or less.</p>
+          <ul class="feat">
+            <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l3.5 3.5L16 5.5"/></svg>Everything in Member</li>
+            <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l3.5 3.5L16 5.5"/></svg>Two guests on your card, always</li>
+            <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l3.5 3.5L16 5.5"/></svg>Private Listening Room hours, 6–8 pm</li>
+            <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l3.5 3.5L16 5.5"/></svg>First listen at every new First Pressing</li>
+          </ul>
+          <a class="btn btn-ghost" href="#membership">Enquire about Patron</a>
+        </article>
+      </div>
+      <p class="door-note">Membership is capped so the room stays a room. Join the list and we’ll call when a place opens.</p>
+    </div>
+  </section>
+
+  <!-- VISIT -->
+  <section class="visit section" id="visit" aria-labelledby="visit-title">
+    <div class="wrap">
+      <p class="kicker">Find us after dark</p>
+      <h2 id="visit-title">Down the stairs, behind the unmarked door.</h2>
+
+      <div class="visit-grid">
+        <div>
+          <h3 class="visually-hidden">Opening hours</h3>
+          <ul class="hours" id="hoursList" aria-label="Opening hours">
+            <li data-day="1" class="closed"><span class="hd">Monday</span><span class="ht">Closed</span></li>
+            <li data-day="2"><span class="hd">Tuesday</span><span class="ht num">8 pm – 2 am</span></li>
+            <li data-day="3"><span class="hd">Wednesday</span><span class="ht num">8 pm – 2 am</span></li>
+            <li data-day="4"><span class="hd">Thursday</span><span class="ht num">8 pm – 3 am</span></li>
+            <li data-day="5"><span class="hd">Friday</span><span class="ht num">8 pm – 3 am</span></li>
+            <li data-day="6"><span class="hd">Saturday</span><span class="ht num">8 pm – 3 am</span></li>
+            <li data-day="0"><span class="hd">Sunday</span><span class="ht num">8 pm – 1 am</span></li>
+          </ul>
+        </div>
+
+        <div class="place">
+          <h3 class="visually-hidden">Where to find us</h3>
+          <dl class="maprow">
+            <dt>Where</dt>
+            <dd>
+              <address>
+                14 Warbler Lane<br>
+                Old Quarter, EC2 · <span class="num">City</span>
+              </address>
+            </dd>
+            <dt>Getting in</dt>
+            <dd>No sign. Look for the amber light and the brass bird on the door.</dd>
+            <dt>Reservations</dt>
+            <dd><a href="mailto:door@nightjar.example">door@nightjar.example</a></dd>
+          </dl>
+
+          <div class="minimap" role="img" aria-label="Stylised map: Nightjar sits at the corner of Warbler Lane and the old canal, a short walk from the station.">
+            <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
+              <rect width="320" height="180" fill="var(--surface-2)"/>
+              <g stroke="var(--line)" stroke-width="8" fill="none" opacity="0.9">
+                <path d="M-10 60 H330"/>
+                <path d="M-10 132 H330"/>
+                <path d="M96 -10 V190"/>
+                <path d="M214 -10 V190"/>
+              </g>
+              <path d="M-10 20 C 80 40, 150 10, 330 46" stroke="var(--accent-soft)" stroke-width="10" fill="none" opacity="0.8"/>
+              <g stroke="var(--line-strong)" stroke-width="2" fill="none" opacity="0.7" stroke-dasharray="2 6">
+                <path d="M96 132 L214 60"/>
+              </g>
+              <circle cx="214" cy="60" r="7" fill="var(--accent-bright)"/>
+              <circle cx="214" cy="60" r="13" fill="none" stroke="var(--accent-bright)" stroke-width="1.5" opacity="0.6"/>
+              <text x="222" y="52" font-family="var(--font-mono)" font-size="10" fill="var(--ink)">Nightjar</text>
+              <circle cx="96" cy="132" r="4" fill="var(--ink-2)"/>
+              <text x="60" y="150" font-family="var(--font-mono)" font-size="9" fill="var(--ink-2)">Station</text>
+            </svg>
+          </div>
+
+          <p class="note">Tonight is <strong id="tonightName" class="num">—</strong>. <span id="tonightStatus">Check the programme for who’s selecting.</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BAND -->
+  <section class="cta-band" aria-labelledby="cta-title">
+    <div class="wrap">
+      <p class="kicker">Doors at eight</p>
+      <h2 id="cta-title">The needle drops at eight. Come sit in the quiet.</h2>
+      <p>Reserve a seat in the Listening Room, or just follow the amber light and walk in.</p>
+      <a class="btn btn-primary" href="#membership">Become a member</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top" aria-label="Nightjar — home">
+          <svg class="disc-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="15" fill="var(--disc-bg)"/>
+            <circle cx="16" cy="16" r="12" fill="none" stroke="var(--disc-groove)" stroke-width="0.8"/>
+            <circle cx="16" cy="16" r="9.5" fill="none" stroke="var(--disc-groove)" stroke-width="0.8"/>
+            <circle cx="16" cy="16" r="6.2" fill="var(--accent-bright)"/>
+            <circle cx="16" cy="16" r="1.3" fill="var(--bg)"/>
+          </svg>
+          Nightjar
+        </a>
+        <p>A late-night vinyl listening bar. Full sides, low light, natural wine. Open 8 pm till 3, Tuesday to Sunday.</p>
+      </div>
+
+      <nav class="foot-col" aria-label="Visit">
+        <h2>Visit</h2>
+        <ul>
+          <li><a href="#visit">Hours &amp; address</a></li>
+          <li><a href="#rooms">The rooms</a></li>
+          <li><a href="mailto:door@nightjar.example">Reservations</a></li>
+        </ul>
+      </nav>
+
+      <nav class="foot-col" aria-label="The music">
+        <h2>The music</h2>
+        <ul>
+          <li><a href="#programme">Weekly programme</a></li>
+          <li><a href="#rooms">The system</a></li>
+          <li><a href="#concept">House rules</a></li>
+        </ul>
+      </nav>
+
+      <nav class="foot-col" aria-label="More">
+        <h2>More</h2>
+        <ul>
+          <li><a href="#membership">Membership</a></li>
+          <li><a href="https://example.com/instagram" rel="noopener">Instagram</a></li>
+          <li><a href="https://example.com/newsletter" rel="noopener">The mailing list</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="foot-bottom">
+      <p>© <span id="year" class="num">2026</span> Nightjar Listening Bar. Play it loud, play it whole.</p>
+      <div class="fb-links">
+        <a href="#top">Back to top</a>
+        <a href="mailto:door@nightjar.example">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    "use strict";
+    var root = document.documentElement;
+
+    /* ---------- Theme toggle ---------- */
+    var toggle = document.getElementById("themeToggle");
+    var metaLight = document.querySelector('meta[name="theme-color"][media*="light"]');
+    var metaDark = document.querySelector('meta[name="theme-color"][media*="dark"]');
+
+    function systemPrefersDark() {
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+    function currentIsDark() {
+      var set = root.getAttribute("data-theme");
+      if (set === "dark") return true;
+      if (set === "light") return false;
+      return systemPrefersDark();
+    }
+    function syncToggle() {
+      var dark = currentIsDark();
+      toggle.setAttribute("aria-pressed", dark ? "true" : "false");
+      toggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+      // Keep the active theme-color meta authoritative even under manual override.
+      if (metaLight && metaDark) {
+        metaLight.media = dark ? "not all" : "(prefers-color-scheme: light)";
+        metaDark.media = dark ? "all" : "(prefers-color-scheme: dark)";
+      }
+    }
+    toggle.addEventListener("click", function () {
+      var next = currentIsDark() ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("nightjar-theme", next); } catch (e) {}
+      syncToggle();
+    });
+    // React to OS changes only while the visitor hasn't overridden.
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      var onChange = function () { if (!root.getAttribute("data-theme")) syncToggle(); };
+      if (mq.addEventListener) mq.addEventListener("change", onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    }
+    syncToggle();
+
+    /* ---------- Nav: scrolled elevation ---------- */
+    var nav = document.getElementById("siteNav");
+    var scrolled = false;
+    function onScroll() {
+      var now = window.scrollY > 24;
+      if (now !== scrolled) { scrolled = now; nav.setAttribute("data-scrolled", now ? "true" : "false"); }
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    /* ---------- Mobile navigation ---------- */
+    nav.setAttribute("data-enhanced", "true");
+    var burger = document.getElementById("navBurger");
+    var links = document.getElementById("navLinks");
+    var menuOpen = false;
+
+    function focusables() {
+      return Array.prototype.slice.call(links.querySelectorAll("a[href]"));
+    }
+    function isMobile() {
+      return window.matchMedia("(max-width: 899px)").matches;
+    }
+    function openMenu() {
+      if (menuOpen) return;
+      menuOpen = true;
+      links.classList.add("open");
+      burger.setAttribute("aria-expanded", "true");
+      burger.setAttribute("aria-label", "Close menu");
+      document.addEventListener("keydown", onMenuKey, true);
+      document.addEventListener("click", onDocClick, true);
+      var f = focusables();
+      if (f.length) f[0].focus();
+    }
+    function closeMenu(returnFocus) {
+      if (!menuOpen) return;
+      menuOpen = false;
+      links.classList.remove("open");
+      burger.setAttribute("aria-expanded", "false");
+      burger.setAttribute("aria-label", "Open menu");
+      document.removeEventListener("keydown", onMenuKey, true);
+      document.removeEventListener("click", onDocClick, true);
+      if (returnFocus) burger.focus();
+    }
+    function onMenuKey(e) {
+      if (e.key === "Escape") { e.preventDefault(); closeMenu(true); return; }
+      if (e.key === "Tab") {
+        var f = focusables();
+        f.unshift(burger); // trap includes the toggle button
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
+    function onDocClick(e) {
+      if (!links.contains(e.target) && !burger.contains(e.target)) closeMenu(false);
+    }
+    burger.addEventListener("click", function () { menuOpen ? closeMenu(true) : openMenu(); });
+    // Close after choosing a destination.
+    links.addEventListener("click", function (e) {
+      if (e.target.closest("a") && isMobile()) closeMenu(false);
+    });
+    // Reset when leaving the mobile breakpoint.
+    window.addEventListener("resize", function () { if (!isMobile()) closeMenu(false); });
+
+    /* ---------- Active section highlight ---------- */
+    var navAnchors = Array.prototype.slice.call(links.querySelectorAll('a[href^="#"]'))
+      .filter(function (a) { return !a.classList.contains("mobile-cta"); });
+    var sections = navAnchors.map(function (a) {
+      return document.getElementById(a.getAttribute("href").slice(1));
+    });
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          navAnchors.forEach(function (a) { a.removeAttribute("aria-current"); });
+          var i = sections.indexOf(en.target);
+          if (i >= 0) navAnchors[i].setAttribute("aria-current", "page");
+        });
+      }, { rootMargin: "-45% 0px -50% 0px", threshold: 0 });
+      sections.forEach(function (s) { if (s) io.observe(s); });
+    }
+
+    /* ---------- Small live touches ---------- */
+    var yearEl = document.getElementById("year");
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+    // "Tonight" note — derived, never hardcoded.
+    var nights = {
+      0: ["Sunday Session", "Classical, folk and quiet listening by candlelight."],
+      2: ["First Pressing", "New arrivals and rare first pressings tonight."],
+      3: ["Blue Note", "Bebop to spiritual jazz, straight off the shelf."],
+      4: ["The Deep End", "Dub, ambient and long-form listening tonight."],
+      5: ["After Hours", "Soul, disco and boogie, held then let loose."],
+      6: ["Guest Selector", "A guest crate-digger takes the room tonight."]
+    };
+    var d = new Date().getDay();
+    var nameEl = document.getElementById("tonightName");
+    var statusEl = document.getElementById("tonightStatus");
+    var hoursList = document.getElementById("hoursList");
+    if (nameEl && statusEl) {
+      if (nights[d]) { nameEl.textContent = nights[d][0]; statusEl.textContent = nights[d][1]; }
+      else { nameEl.textContent = "dark"; statusEl.textContent = "The room rests on Mondays — back Tuesday at eight."; }
+    }
+    if (hoursList) {
+      var todayRow = hoursList.querySelector('li[data-day="' + d + '"]');
+      if (todayRow && !todayRow.classList.contains("closed")) {
+        todayRow.classList.add("tonight");
+        var hd = todayRow.querySelector(".hd");
+        if (hd) {
+          var tag = document.createElement("span");
+          tag.className = "visually-hidden";
+          tag.textContent = " (tonight)";
+          hd.appendChild(tag);
+        }
+      }
+    }
+  })();
+</script>

@@ -33,11 +33,13 @@ Location: [.claude/skills/fable-5/](.claude/skills/fable-5/) — auto-discovered
 
 ## fable-5-full — the unbounded layer
 
-Location: [.claude/skills/fable-5-full/](.claude/skills/fable-5-full/). A maximum-depth skill that sits ON TOP of fable-5 for frontend and product-quality work, with context cost deliberately unbounded (~24k tokens fully loaded): it trades tokens for a zero-miss, zero-slop result. Everything in fable-5 still binds; this layer adds:
+Location: [.claude/skills/fable-5-full/](.claude/skills/fable-5-full/). A maximum-depth skill that sits ON TOP of fable-5, with context cost deliberately unbounded (~30k+ tokens fully loaded): it trades tokens for a zero-miss, zero-slop, frontier-quality result. As of July 2026 it carries two layers: an **intelligence layer** loaded for EVERY task (explicit reasoning and code-judgment protocols that substitute procedure for raw model capability, so a weaker model executes what a frontier model does spontaneously), and the original **design/product layer** for UI work. Everything in fable-5 still binds; this layer adds:
 
 | File | What it adds |
 |---|---|
-| [SKILL.md](.claude/skills/fable-5-full/SKILL.md) | The staff-design-engineer mindset (concept before pixels, the slop test, one-idea-everywhere, system-then-craft), the zero-miss doctrine, and an output contract that forces the design to be articulable |
+| [SKILL.md](.claude/skills/fable-5-full/SKILL.md) | The intelligence doctrine (representation before action, plural hypotheses with stated predictions, source-tagged knowledge, the anomaly as headline), the staff-design-engineer mindset (concept before pixels, the slop test, one-idea-everywhere, system-then-craft), the zero-miss doctrine, and an output contract that forces the design and the decisions to be articulable |
+| [reasoning-mastery.md](.claude/skills/fable-5-full/references/reasoning-mastery.md) | **The core of the uplift, loaded for every task:** problem representation (two-altitude restatement, invariant naming, problem-type classification, representation-shift moves), hypothesis discipline (3–5 hypotheses before any test, predictions stated before running, refutation over confirmation, the evidence ledger), search strategy (explore-vs-commit, backtrack tripwires set at commit time, the 5-rung escalation ladder), reading & evidence (the trust ladder, prediction as the test of understanding), calibration (VERIFIED/READ/INFERRED/ASSUMED/TRAINED claim tagging, confabulation checkpoints), sustained-effort integrity (verbatim ask re-reads, counted completeness, the 90% trap), adversarial self-review (three reviewer personas, edge-case classes), and a meta-cognition tripwire table mapping felt states to mandatory responses |
+| [code-intelligence.md](.claude/skills/fable-5-full/references/code-intelligence.md) | Frontier code judgment, loaded whenever code is written: contract-first solution shape, data-structure-before-algorithm, illegal states made unrepresentable, complexity on real N, pure-core/effectful-shell; abstraction altitude (extract on shared reason-for-change, abstractions must hide something); naming for the reader's working memory; per-layer error strategy, partial failure, idempotency+retries, time as hostile input; state/concurrency doctrine (derive-don't-duplicate, every await is a world-change, unbounded-anything is a bug); modification intelligence (blast-radius reading, preparatory refactors); tests-as-intelligence; the craftsman's final pass |
 | [design-mastery.md](.claude/skills/fable-5-full/references/design-mastery.md) | Deep fundamentals: art-direction process, typography at optical-detail level (ratios, tracking, measure, text-wrap, numerals), color built from the brand's physical moment (OKLCH thinking, dark mode as a second design), spacing/rhythm, depth & light systems, CSS/SVG art techniques |
 | [design-directions.md](.claude/skills/fable-5-full/references/design-directions.md) | 12 committed aesthetic directions (Editorial, Swiss, Luxury Serif, Brutalist, Neo-Grotesque, Terminal, Playful Geometric, Organic, Retro-Futurist, Art Deco, Industrial, Soft-Depth) — each with full type/color/layout/motion recipes, signature moves, and pitfalls, plus the theme→direction derivation method |
 | [ui-elements.md](.claude/skills/fable-5-full/references/ui-elements.md) | The uplift catalog: navs, heroes, card systems, section rhythm, buttons/inputs with full state matrices, data display, social proof, footers, overlays, and the quiet details (selection color, branded focus rings, themed scrollbars, favicons) |
@@ -141,7 +143,64 @@ Both builds passed everything measurable: exactly the allowed files, zero consol
 
 ---
 
+## Round 3 benchmark — the updated fable-5-full, with the intelligence layer ("Nightjar")
+
+Before this round, fable-5-full was extended with the intelligence layer ([reasoning-mastery.md](.claude/skills/fable-5-full/references/reasoning-mastery.md) + [code-intelligence.md](.claude/skills/fable-5-full/references/code-intelligence.md)). Round 3 tests the updated stack on a fresh brief with the round-1 arm structure — *a landing page for "Nightjar", a late-night vinyl listening bar (hi-fi sound, rare records, low-lit rooms, natural wine, 8pm–3am): one standalone `index.html`, zero external requests, all imagery CSS/SVG, both color schemes via `prefers-color-scheme` PLUS a visible toggle, keyboard accessible, no overflow at a real 320px viewport, zero console errors over http* — built three ways with identical prompts (± the skill instruction):
+
+- **Opus 4.8 + fable-5-full (updated)** → [nightjar-opus-full-skill/](skill-test-results/round3-nightjar/nightjar-opus-full-skill/) (state file with the full audit log: [NOTES.md](skill-test-results/round3-nightjar/nightjar-opus-full-skill/NOTES.md))
+- **Opus 4.8, no skill** → [nightjar-opus-noskill/](skill-test-results/round3-nightjar/nightjar-opus-noskill/)
+- **Fable 5, no skill** (baseline) → [nightjar-fable5-baseline/](skill-test-results/round3-nightjar/nightjar-fable5-baseline/)
+
+### Execution audit (mine, independent — served over http, headless Chromium)
+
+All three builds passed the hard floor: zero console errors, zero failed and zero external requests, 0 horizontal overflow at a real 320px viewport, a working theme toggle (flips, restores, persists), and a working mobile menu with an opaque panel and correct `aria-expanded`. Differences the audit did find:
+
+| Finding | Opus + full skill | Opus no skill | Fable 5 baseline |
+|---|---|---|---|
+| Heading structure | ✅ contiguous | ❌ H2→H4 skip in the footer — its own report claimed "logical H2/H3/H4 order" | ✅ contiguous |
+| Defects self-caught & fixed during its own run | **4 classes logged in NOTES.md**: a contrast specificity collision (fixed to 9.55:1), light-theme tokens below 4.5:1 (darkened, all ≥4.5), a 280px overflow root-caused to a grid track inflated by an unbreakable email (`minmax(0,1fr)` fix), heading skip + 40px touch targets | 1 (favicon 404) | 2 (a 329px header overflow at 320px; favicon 404) |
+| Verification depth (self-reported, spot-checked by me) | overflow at **7 widths in both themes**, measured contrast audit, focus trap + focus return, no-JS fallback, reduced-motion | toggle/nav/320px over http | 20 scripted checks incl. persistence and Escape-close |
+
+**Audit-tooling honesty note:** my first probe declared the no-skill toggle broken, and my first menu screenshots showed two of the three mobile menus as transparent wrecks. Both were artifacts of measuring mid-CSS-transition (a synchronous background read at t=0 of a color transition; screenshots snapped before panels finished animating). Per the skill's own anomaly rule the contradiction was investigated rather than shipped: probes re-run with settle time, all menus confirmed opaque and working, screenshots re-taken, and the first panel's verdicts **discarded** and re-judged from scratch on settled evidence.
+
+### Blind design panel (3 fresh judges — design director, editorial art director, conversion designer; anonymized entries, settled screenshots: desktop dark/light/full-page + 320px closed/menu-open)
+
+| Build | Aggregate /150 | Judge scores | Panel highlights |
+|---|---|---|---|
+| **Opus 4.8 + fable-5-full (updated)** | **127** | 41 · 42 · 44 — **winner 3/3, unanimously** | "The only entry that feels like a *place*… nobody else could run this page"; the roman-to-italic hero pivot called "the most sophisticated type move in the competition"; "the only team that designed the room; the others designed a website about one" |
+| Fable 5, no skill | 116 | 39 · 37 · 40 | "The most professionally finished… nothing broken, everything considered" — but "flawless manners, familiar face": dinged as the tasteful-default answer, light scheme "a recolor, not a second design" |
+| Opus 4.8, no skill | 104 | 35 · 35 · 34 | "Strongest verbal identity… best headline in the competition" — but judged down for a cramped short menu panel, dense low-contrast spec sections, and crude illustration detail ("charming from across the room, clip-art up close") |
+
+### What the numbers say
+
+- **Skill vs no skill, same model: +23 points blind (+22%)** — and unlike round 1, the with-skill build won on *aesthetics*, not just correctness: it took the top score from all three judges including concept (9/10 across the panel) and atmosphere. The round-1 caveat ("the skill raises the floor, the ceiling varies") moved: this round the updated skill held the ceiling too.
+- **Skill vs Fable 5 baseline: +11 points blind (+9%)** — Opus 4.8 under the updated fable-5-full out-designed the stronger model without it, unanimously, while also out-verifying it (7-width overflow sweep + measured contrast vs the baseline's 20 checks).
+- **The intelligence layer showed up where it should:** the with-skill build's NOTES.md reads like the protocol — root-caused fixes (the 280px overflow traced to a min-content grid track, not padded away), an explicit verified-by-execution vs inspection-only split, and zero requirement drift; the no-skill build shipped the round's one silent contract violation (claimed clean headings, had a skip).
+- **Remaining with-skill nits (all finish-level, per judges):** garbled curved micro-text on the record label, a too-thin tonearm, a half-drawn crescent toggle icon, and a menu sheet judged translucent-looking. All four are now feedback-loop candidates for the next skill revision, alongside a new tooling rule from this round: *never screenshot or measure a transitioning element — wait for the settled state.*
+
+**Caveats as always:** single run per cell; LLM judges; the brief itself demands verification, which lifts the no-skill baselines; and the full stack remains the most expensive arm by a wide margin.
+
+---
+
 ## Gallery
+
+### Round 3 — Nightjar listening bar (identical brief, blind-judged)
+
+**Opus 4.8 + fable-5-full (updated) — 127/150, unanimous winner**
+![full skill nightjar](skill-test-results/round3-nightjar/screenshots/nightjar-opus-full-skill_desktop.png)
+
+**Fable 5 baseline, no skill — 116/150**
+![baseline nightjar](skill-test-results/round3-nightjar/screenshots/nightjar-fable5-baseline_desktop.png)
+
+**Opus 4.8, no skill — 104/150**
+![no skill nightjar](skill-test-results/round3-nightjar/screenshots/nightjar-opus-noskill_desktop.png)
+
+**Light scheme (a second design, not an inversion — the winning build)**
+![full skill nightjar light](skill-test-results/round3-nightjar/screenshots/nightjar-opus-full-skill_desktop_light.png)
+
+| Full skill @320px | Baseline @320px | No skill @320px |
+|---|---|---|
+| ![full skill mobile](skill-test-results/round3-nightjar/screenshots/nightjar-opus-full-skill_mobile320.png) | ![baseline mobile](skill-test-results/round3-nightjar/screenshots/nightjar-fable5-baseline_mobile320.png) | ![no skill mobile](skill-test-results/round3-nightjar/screenshots/nightjar-opus-noskill_mobile320.png) |
 
 ### Round 2 — Meridian dashboard (identical brief)
 
@@ -178,7 +237,7 @@ Both builds passed everything measurable: exactly the allowed files, zero consol
 
 ```
 .claude/skills/fable-5/                base skill (SKILL.md + 14 references)
-.claude/skills/fable-5-full/           unbounded layer (SKILL.md + 9 references)
+.claude/skills/fable-5-full/           unbounded layer (SKILL.md + 11 references incl. the intelligence layer)
 skill-test-results/
   round1-alpenglow/                    fable-5 benchmark (landing brief)
     alpenglow-opus-with-skill/         Opus 4.8 following fable-5
@@ -189,6 +248,11 @@ skill-test-results/
     dashboard-opus-full-skill/         Opus 4.8 following fable-5-full
     dashboard-opus-base-skill/         Opus 4.8 following base fable-5
     screenshots/
+  round3-nightjar/                     updated fable-5-full benchmark (landing brief)
+    nightjar-opus-full-skill/          Opus 4.8 following fable-5-full + intelligence layer
+    nightjar-opus-noskill/             Opus 4.8, identical prompt, no skill
+    nightjar-fable5-baseline/          Fable 5, no skill
+    screenshots/                       desktop dark/light/full-page + 320px closed/menu-open
 ```
 
 To view any page: `python3 -m http.server` inside its folder, then open `index.html`. All three are single files with zero external requests.
